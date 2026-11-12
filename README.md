@@ -3,7 +3,7 @@
 [![Anaconda-Server Badge](https://anaconda.org/openalea3/openalea.encoding3d/badges/license.svg)](https://anaconda.org/openalea3/openalea.encoding3d)
 
 [![Build Status](https://github.com/openalea/encoding3d/actions/workflows/conda-build.yml/badge.svg?branch=main)](https://github.com/openalea/encoding3d/actions/workflows/conda-build.yml?query=branch%3Amain)
-[![Docs](https://readthedocs.org/projects/encoding3d/badge/?version=latest)](https://encoding3d.readthedocs.io/)
+[![Docs](https://app.readthedocs.org/projects/encoding3d/badge/?version=latest)](https://encoding3d.readthedocs.io/)
 
 [![Anaconda-Server Badge](https://anaconda.org/openalea3/openalea.encoding3d/badges/version.svg)](https://anaconda.org/openalea3/openalea.encoding3d)
 [![Anaconda-Server Badge](https://anaconda.org/openalea3/openalea.encoding3d/badges/platforms.svg)](https://anaconda.org/openalea3/openalea.encoding3d)
