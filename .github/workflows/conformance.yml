@@ -46,6 +46,7 @@ jobs:
           python-version: "3.12"
       - name: Install openalea.ecobox and the documentation's tools
         run: |
+          sudo apt-get update -q
           sudo apt-get install -y pandoc
           python -m pip install numpy jsonschema pytest sphinx ".[doc]"
       - name: The notebooks run
