@@ -1,9 +1,9 @@
-# Tutorial 3, VirtualPlantLab's side: a carbon model (a toy) as a participant of an encoding3d coupling session.
+# Tutorial 3, VirtualPlantLab's side: a carbon model (a toy) as a participant of an EcoBox coupling session.
 # Launched by the coordinator (the notebook), which gives it the session's address. It splits each of metafspm's root
 # segments into two layers, grown by a PlantGraphs rule, and gives each layer a sugar (hexose) concentration from its
 # segment's structural mass in mg (metafspm sends grams: the coordinator converts): (rank + 1) / (1 + mass), computed
 # on the graph by a query.
-using encoding3d
+using ecobox
 using PlantGraphs
 using ZMQ                                            # the ZeroMQ transport (a folder works without it)
 
@@ -56,7 +56,7 @@ for turn in turns(participant)
     end
     # its layers sent: ids in its range, under their segment
     layers = layers_of(tissue)
-    columns = encoding3d.Columns(
+    columns = ecobox.Columns(
         "id" => layers.columns["id"] .+ offset,
         "complex" => Vector{Int64}(layers.columns["segment"]),
         "parent" => [parent == NO_ID ? NO_ID : parent + offset for parent in layers.columns["parent"]],

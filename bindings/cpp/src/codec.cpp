@@ -1,8 +1,8 @@
 // Reading and writing frames as GLB files. Tables are EXT_structural_metadata property tables (one class per table),
-// meshes carry EXT_mesh_features feature IDs, and the FSPM_scene root extension holds what these two cannot: data
+// meshes carry EXT_mesh_features feature IDs, and the ECOBOX_scene root extension holds what these two cannot: data
 // structures, entity sets and their ranks, relations, grids, mappings, the frame's time, and the variables' units,
 // standard names, kinds and roles.
-#include "encoding3d/encoding3d.hpp"
+#include "ecobox/ecobox.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -18,14 +18,14 @@
 
 #include "bytes.hpp"
 
-namespace encoding3d {
+namespace ecobox {
 
 namespace {
 
-const std::string EXTENSION = "FSPM_scene";
+const std::string EXTENSION = "ECOBOX_scene";
 const std::string METADATA = "EXT_structural_metadata";
 const std::string FEATURES = "EXT_mesh_features";
-const std::string EDGE_TYPE_ENUM = "FSPM_edge_type";
+const std::string EDGE_TYPE_ENUM = "ECOBOX_edge_type";
 const std::vector<std::string> ENUM_COLUMNS = {"label", "edge_type", "relation"};
 const std::vector<std::string> ID_COLUMNS = {"id", "complex", "parent", "source", "target", "level", "index",
                                              "sibling_order"};
@@ -63,7 +63,7 @@ template <typename T> constexpr bool is_number_v = std::is_arithmetic_v<T> && !s
 
 // EXT_structural_metadata forbids NaN and infinities: NaN is written as noData, the most negative finite value; +inf
 // and -inf as the largest finite value and the next one after the most negative, declared in the property's extras
-// (FSPM_infinity).
+// (ECOBOX_infinity).
 template <typename T> T no_data_float() { return std::numeric_limits<T>::lowest(); }
 template <typename T> T positive_stand_in() { return std::numeric_limits<T>::max(); }
 template <typename T> T negative_stand_in() {
@@ -222,7 +222,7 @@ std::pair<json, json> encode_table(const Table &table, const std::string &class_
             property["type"] = "SCALAR";
             property["componentType"] = "UINT8";
             property["noData"] = BOOLEAN_NO_DATA;
-            property["extras"] = {{"FSPM_boolean", true}};
+            property["extras"] = {{"ECOBOX_boolean", true}};
             const auto &values = column.as<bool>();
             std::vector<std::uint8_t> codes(values.size());
             for (std::size_t row = 0; row < values.size(); ++row)
@@ -271,7 +271,7 @@ std::pair<json, json> encode_table(const Table &table, const std::string &class_
                             if (std::any_of(data.begin(), data.end(),
                                             [&](T value) { return value == positive || value == negative; }))
                                 throw Error(where + " holds both infinities and the values standing for them");
-                            property["extras"] = {{"FSPM_infinity", {{"positive", static_cast<double>(positive)},
+                            property["extras"] = {{"ECOBOX_infinity", {{"positive", static_cast<double>(positive)},
                                                                      {"negative", static_cast<double>(negative)}}}};
                             for (auto &value : data)
                                 if (std::isinf(value)) value = value > 0 ? positive : negative;
@@ -396,7 +396,7 @@ std::vector<double> column_major(const std::array<double, 16> &origin) {
     return values;
 }
 
-/// The FSPM_scene entry of an instance set (specification §12.2), its tables added by `add_table`: the instance table
+/// The ECOBOX_scene entry of an instance set (specification §12.2), its tables added by `add_table`: the instance table
 /// (its columns, each vector's <name>__count, each derived field's <name>__operator and <name>__weight) and one table
 /// per vector (its values, the instances' one after the other).
 json encode_instance_set(const InstanceSet &instance_set, const DataStructure &data_structure,
@@ -473,12 +473,12 @@ std::vector<std::uint8_t> encode_frame(const Frame &frame, bool embed_parts, con
     json edge_values = json::array();
     for (std::size_t value = 0; value < EDGE_TYPES.size(); ++value)
         edge_values.push_back({{"name", EDGE_TYPES[value]}, {"value", value}});
-    json schema = {{"id", "fspm_scene"}, {"classes", json::object()},
+    json schema = {{"id", "ecobox_scene"}, {"classes", json::object()},
                    {"enums", {{EDGE_TYPE_ENUM, {{"valueType", "UINT8"}, {"values", edge_values}}}}}};
     json tables = json::array(), variables = json::object();
-    json document = {{"asset", {{"version", "2.0"}, {"generator", std::string("encoding3d (C++) ") + SPECIFICATION_VERSION}}},
+    json document = {{"asset", {{"version", "2.0"}, {"generator", std::string("EcoBox (C++) ") + SPECIFICATION_VERSION}}},
                      {"scene", 0}, {"scenes", json::array({{{"nodes", json::array({0})}}})},
-                     {"nodes", json::array({{{"name", "fspm_scene"}, {"matrix", Z_UP_TO_Y_UP},
+                     {"nodes", json::array({{{"name", "ecobox_scene"}, {"matrix", Z_UP_TO_Y_UP},
                                              {"children", json::array()}}})}};
     json accessors = json::array(), meshes = json::array();
 
@@ -718,7 +718,7 @@ struct ViewBytes {
 ViewBytes view_bytes(const json &document, const std::vector<std::uint8_t> &binary, std::int64_t index) {
     const json &view = document.at("bufferViews").at(static_cast<std::size_t>(index));
     if (get(view, "buffer", 0).get<std::int64_t>() != 0)
-        throw Error("encoding3d files keep every buffer view in the GLB binary chunk");
+        throw Error("EcoBox files keep every buffer view in the GLB binary chunk");
     const auto start = get(view, "byteOffset", 0).get<std::size_t>();
     const auto length = view.at("byteLength").get<std::size_t>();
     if (start + length > binary.size()) throw Error("a buffer view runs past the binary chunk");
@@ -738,7 +738,7 @@ Column decode_scalar(const ViewBytes &raw, const json &property, std::size_t cou
             for (auto &value : values)
                 if (value == no_data) value = std::numeric_limits<T>::quiet_NaN();
         }
-        const json infinity = get(get(property, "extras", json::object()), "FSPM_infinity");
+        const json infinity = get(get(property, "extras", json::object()), "ECOBOX_infinity");
         if (!infinity.is_null()) {
             const T positive = static_cast<T>(infinity["positive"].get<double>());
             const T negative = static_cast<T>(infinity["negative"].get<double>());
@@ -763,7 +763,7 @@ Column decode_scalar_of(const std::string &component, const ViewBytes &raw, cons
     if (component == "UINT64") return decode_scalar<std::uint64_t>(raw, property, count, width);
     if (component == "FLOAT32") return decode_scalar<float>(raw, property, count, width);
     if (component == "FLOAT64") return decode_scalar<double>(raw, property, count, width);
-    throw Error("component type " + component + " is not part of encoding3d 0.1");
+    throw Error("component type " + component + " is not part of EcoBox 0.1");
 }
 
 std::vector<std::uint64_t> read_unsigned(const std::string &type, const ViewBytes &raw, std::size_t count) {
@@ -772,7 +772,7 @@ std::vector<std::uint64_t> read_unsigned(const std::string &type, const ViewByte
     else if (type == "UINT16") for (auto value : read_view<std::uint16_t>(raw, count)) values.push_back(value);
     else if (type == "UINT32") for (auto value : read_view<std::uint32_t>(raw, count)) values.push_back(value);
     else if (type == "UINT64") values = read_view<std::uint64_t>(raw, count);
-    else throw Error("offsets or enum values of type " + type + " are not part of encoding3d 0.1");
+    else throw Error("offsets or enum values of type " + type + " are not part of EcoBox 0.1");
     return values;
 }
 
@@ -845,11 +845,11 @@ void decode_table(const json &document, const std::vector<std::uint8_t> &binary,
         } else if (type == "SCALAR") {
             const bool vector = get(property, "array", false).get<bool>();
             if (vector && !property.contains("count"))
-                throw Error("'" + class_id + "." + name + "': variable-length arrays are not part of encoding3d 0.1");
+                throw Error("'" + class_id + "." + name + "': variable-length arrays are not part of EcoBox 0.1");
             const std::size_t width = vector ? property["count"].get<std::size_t>() : 1;
             const std::string component = property.at("componentType").get<std::string>();
             column = decode_scalar_of(component, raw, property, count, width);
-            if (get(get(property, "extras", json::object()), "FSPM_boolean", false).get<bool>()) {
+            if (get(get(property, "extras", json::object()), "ECOBOX_boolean", false).get<bool>()) {
                 const auto codes = column.as<std::uint8_t>();        // booleans with missing values
                 const auto no_data = get(property, "noData", BOOLEAN_NO_DATA).get<std::uint64_t>();
                 std::vector<bool> values(count), missing(count);
@@ -876,7 +876,7 @@ void decode_table(const json &document, const std::vector<std::uint8_t> &binary,
                 if (any) column.missing = missing;
             }
         } else {
-            throw Error("'" + class_id + "." + name + "': property type " + type + " is not part of encoding3d 0.1");
+            throw Error("'" + class_id + "." + name + "': property type " + type + " is not part of EcoBox 0.1");
         }
         table.columns.emplace_back(name, std::move(column));
         const json declared = get(get(variables, class_id, json::object()), name);
@@ -948,7 +948,7 @@ std::vector<T> accessor_values(const json &document, const std::vector<std::uint
     const json &accessor = document.at("accessors").at(static_cast<std::size_t>(index));
     const std::string type = accessor.at("type").get<std::string>();
     width = type == "SCALAR" ? 1 : type == "VEC2" ? 2 : type == "VEC3" ? 3 : type == "VEC4" ? 4 : 0;
-    if (width == 0) throw Error("accessor type " + type + " is not used by encoding3d");
+    if (width == 0) throw Error("accessor type " + type + " is not used by ecobox");
     const auto view_index = accessor.at("bufferView").get<std::int64_t>();
     const auto raw = view_bytes(document, binary, view_index);
     const json &view = document["bufferViews"][static_cast<std::size_t>(view_index)];
@@ -969,7 +969,7 @@ std::vector<T> accessor_values(const json &document, const std::vector<std::uint
     if (component == UNSIGNED_INT) return read(std::uint32_t{});
     if (component == UNSIGNED_SHORT) return read(std::uint16_t{});
     if (component == UNSIGNED_BYTE) return read(std::uint8_t{});
-    throw Error("accessor component type " + std::to_string(component) + " is not used by encoding3d");
+    throw Error("accessor component type " + std::to_string(component) + " is not used by ecobox");
 }
 
 Mesh decode_mesh(const json &document, const std::vector<std::uint8_t> &binary, const json &mesh_entry,
@@ -1009,7 +1009,7 @@ Mesh decode_mesh(const json &document, const std::vector<std::uint8_t> &binary, 
 Frame from_bytes(const std::vector<std::uint8_t> &data, const std::string &parts_folder) {
     auto [document, binary] = unpack(data);
     const json extensions = get(document, "extensions", json::object());
-    if (!extensions.contains(EXTENSION)) throw Error("not an encoding3d file: no " + EXTENSION + " extension");
+    if (!extensions.contains(EXTENSION)) throw Error("not an EcoBox file: no " + EXTENSION + " extension");
     const json &scene = extensions[EXTENSION];
     const json metadata = get(extensions, METADATA, {{"schema", json::object()}, {"propertyTables", json::array()}});
     const json variables = get(scene, "variables", json::object());
@@ -1154,4 +1154,4 @@ Part read_part(const std::vector<std::uint8_t> &data, const std::string &key) {
     throw Error("part " + actual + ": operator format '" + format + "' is not dense, csr or solve");
 }
 
-} // namespace encoding3d
+} // namespace ecobox

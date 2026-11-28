@@ -7,11 +7,11 @@ import numpy as np
 import pytest
 
 import generate
-from openalea.encoding3d import (DataStructure, EntitySet, Frame, Mesh, Table, Variable, from_bytes, read_index, read_sequence,
+from openalea.ecobox import (DataStructure, EntitySet, Frame, Mesh, Table, Variable, from_bytes, read_index, read_sequence,
                      to_bytes, write, write_sequence)
-from openalea.encoding3d import glb
-from openalea.encoding3d.dump import frame_to_dict
-from openalea.encoding3d.glb import BufferBuilder, unpack
+from openalea.ecobox import glb
+from openalea.ecobox.dump import frame_to_dict
+from openalea.ecobox.glb import BufferBuilder, unpack
 
 
 def same_columns(a, b):
@@ -64,7 +64,7 @@ def test_glb_layout():
     assert json_length % 8 == 0 and (len(data) - 12 - 8 - json_length - 8) % 8 == 0
     document, _ = unpack(data)
     assert all(view["byteOffset"] % 8 == 0 for view in document["bufferViews"])
-    assert "FSPM_scene" not in document.get("extensionsRequired", [])
+    assert "ECOBOX_scene" not in document.get("extensionsRequired", [])
 
 
 def test_buffer_length_holds_the_chunk_padding():

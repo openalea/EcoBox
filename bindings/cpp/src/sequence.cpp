@@ -1,6 +1,6 @@
 // Sequences: a folder of frames (one GLB each), the shared parts they use (parts/<key>.glb) and their index,
-// scene.fspm.json; or the same packed into an archive (x.fspm.zip).
-#include "encoding3d/encoding3d.hpp"
+// scene.ecobox.json; or the same packed into an archive (x.ecobox).
+#include "ecobox/ecobox.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -8,13 +8,13 @@
 #include <set>
 #include <sstream>
 
-namespace encoding3d {
+namespace ecobox {
 
 void write_index(const std::string &path, const Index &index) {
     json frames = json::array();
     for (const auto &entry : index.frames)
         frames.push_back({{"time", entry.time}, {"step", entry.step}, {"file", entry.file}});
-    json document = {{"fspmIndex", index.version}, {"timeUnit", index.time_unit}, {"frames", frames}};
+    json document = {{"ecoboxIndex", index.version}, {"timeUnit", index.time_unit}, {"frames", frames}};
     if (!index.parts.empty()) {
         const std::set<std::string> keys(index.parts.begin(), index.parts.end());
         json parts = json::object();
@@ -36,7 +36,7 @@ Index read_index(const std::string &path) {
     const auto bytes = read_file_bytes(index_path.string());
     const json document = json::parse(bytes.begin(), bytes.end());
     Index index;
-    index.version = document.value("fspmIndex", std::string(SPECIFICATION_VERSION));
+    index.version = document.value("ecoboxIndex", std::string(SPECIFICATION_VERSION));
     index.time_unit = document.value("timeUnit", std::string("d"));
     const json parts = document.value("parts", json::object());
     for (const auto &item : parts.items()) index.parts.push_back(item.key());
@@ -78,4 +78,4 @@ std::vector<Frame> read_sequence(const std::string &path) {
     return frames;
 }
 
-} // namespace encoding3d
+} // namespace ecobox

@@ -7,20 +7,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import org.openalea.encoding3d.Codec;
-import org.openalea.encoding3d.DataStructure;
-import org.openalea.encoding3d.EntitySet;
-import org.openalea.encoding3d.Frame;
-import org.openalea.encoding3d.Sequences;
-import org.openalea.encoding3d.Variable;
-import org.openalea.encoding3d.groimp.GroImp;
+import org.openalea.ecobox.Codec;
+import org.openalea.ecobox.DataStructure;
+import org.openalea.ecobox.EntitySet;
+import org.openalea.ecobox.Frame;
+import org.openalea.ecobox.Sequences;
+import org.openalea.ecobox.Variable;
+import org.openalea.ecobox.groimp.GroImp;
 
 import de.grogra.graph.Graph;
 import de.grogra.graph.impl.GraphManager;
 import de.grogra.graph.impl.Node;
 import de.grogra.persistence.ServerConnection;
 
-/** Tutorial 2d: a GroIMP graph written and read as encoding3d (README.md explains each part). */
+/** Tutorial 2d: a GroIMP graph written and read as ecobox (README.md explains each part). */
 public final class GroImpTutorial {
     private GroImpTutorial() {}
 

@@ -1,6 +1,6 @@
-# The Julia codec (bindings/julia/encoding3d): its tests, on the oldest supported Julia and the latest release, and the
+# The Julia codec (bindings/julia/ecobox): its tests, on the oldest supported Julia and the latest release, and the
 # conformance check other codecs run (its dumps of the conformance files compared with their expected values, the files
-# it writes validated by encoding3d validate and Khronos' glTF-Validator); its coupling participant. No platform: the
+# it writes validated by ecobox validate and Khronos' glTF-Validator); its coupling participant. No platform: the
 # package extensions for VirtualPlantLab (PlantGraphs, PlantGeomTurtle) and MTG.jl, proposals for those platforms, are
 # tested by hand in their own projects (test/plantgraphs, test/multiscaletreegraph; bindings/julia/README.md). OpenAlea's
 # conda CI builds the Python package only.
@@ -34,10 +34,10 @@ jobs:
       - uses: julia-actions/cache@v2
       - uses: julia-actions/julia-buildpkg@v1
         with:
-          project: bindings/julia/encoding3d
+          project: bindings/julia/ecobox
       - uses: julia-actions/julia-runtest@v1
         with:
-          project: bindings/julia/encoding3d
+          project: bindings/julia/ecobox
 
   conformance:
     runs-on: ubuntu-latest
@@ -49,14 +49,14 @@ jobs:
       - uses: julia-actions/cache@v2
       - name: Dump and write the conformance scenes with the Julia codec
         run: |
-          julia --project=bindings/julia/encoding3d -e 'using Pkg; Pkg.instantiate()'
-          julia --project=bindings/julia/encoding3d bindings/julia/conformance_run.jl conformance out
+          julia --project=bindings/julia/ecobox -e 'using Pkg; Pkg.instantiate()'
+          julia --project=bindings/julia/ecobox bindings/julia/conformance_run.jl conformance out
       - uses: ./.github/actions/conformance
         with:
           dumps: out/dumps
           written: out/written
 
-  # encoding3d.jl as a participant of coupling sessions run by the Python coordinator (specification §11), over ZeroMQ
+  # ecobox.jl as a participant of coupling sessions run by the Python coordinator (specification §11), over ZeroMQ
   # and over a folder
   coupling:
     runs-on: ubuntu-latest
@@ -71,16 +71,16 @@ jobs:
           python-version: "3.12"
       - name: The Python coordinator
         run: pip install -e . numpy pytest pyzmq jsonschema
-      - name: A Julia project with encoding3d and ZMQ
+      - name: A Julia project with EcoBox and ZMQ
         run: |
           mkdir -p coupling-env
-          julia --project=coupling-env -e 'using Pkg; Pkg.develop(path="bindings/julia/encoding3d"); Pkg.add("ZMQ")'
+          julia --project=coupling-env -e 'using Pkg; Pkg.develop(path="bindings/julia/ecobox"); Pkg.add("ZMQ")'
       - name: The coupling tests, with the Julia participant
         env:
-          ENCODING3D_JULIA: julia --project=coupling-env
+          ECOBOX_JULIA: julia --project=coupling-env
         run: pytest -v bindings/python/test/test_coupling.py
       - name: The coupling conformance sessions, the Julia participant
         run: |
           julia --project=coupling-env -e 'using Pkg; Pkg.add("JSON")'
-          encoding3d couple-conformance conformance/coupling --participant \
+          ecobox couple-conformance conformance/coupling --participant \
             "julia --project=$PWD/coupling-env $PWD/bindings/julia/coupling_conformance.jl"

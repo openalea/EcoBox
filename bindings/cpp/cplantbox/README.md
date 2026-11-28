@@ -2,11 +2,11 @@
 
 **Status: a first proposal, for CPlantBox's team to take over.** It lives here so that the C++ binding could be built
 and tested before CPlantBox's team is contacted. Once they adopt it, it moves into CPlantBox, with its tests and CI.
-encoding3d itself does not depend on it: the C++ codec builds without it, and encoding3d's CI does not run it.
+EcoBox itself does not depend on it: the C++ codec builds without it, and EcoBox's CI does not run it.
 
-What it does (`encoding3d/cplantbox.hpp`, namespace `encoding3d::cplantbox`):
+What it does (`ecobox/cplantbox.hpp`, namespace `ecobox::cplantbox`):
 
-- `to_data_structure`, `to_frame`: a CPlantBox organism (plant, organs, segments, their variables) as an encoding3d
+- `to_data_structure`, `to_frame`: a CPlantBox organism (plant, organs, segments, their variables) as an EcoBox
   graph data structure, its ids stable while the plant grows;
 - `add_geometry`: the plant's geometry (CPlantBox's PlantVisualiser) as a mesh;
 - `soil_grid`, `segments_in_soil`, `add_cell_values`, `add_segment_values`, `add_node_values`: the soil grid, which
@@ -26,15 +26,15 @@ cmake -S cplantbox -B cplantbox-build -DCMAKE_BUILD_TYPE=Release -DCPB_BUILD_PYT
       -DCPB_BUILD_SHARED=OFF -DCPB_NATIVE_CPU_TUNING=OFF
 cmake --build cplantbox-build --target CPlantBox -j 4
 
-# the codec and the adapter, from encoding3d's root
-cmake -S bindings/cpp -B build -DCMAKE_BUILD_TYPE=Release -DENCODING3D_CPLANTBOX_SOURCE_DIR="$PWD/cplantbox" \
-      -DENCODING3D_CPLANTBOX_LIBRARY="$PWD/cplantbox-build/src/libCPlantBox.a"
+# the codec and the adapter, from EcoBox's root
+cmake -S bindings/cpp -B build -DCMAKE_BUILD_TYPE=Release -DECOBOX_CPLANTBOX_SOURCE_DIR="$PWD/cplantbox" \
+      -DECOBOX_CPLANTBOX_LIBRARY="$PWD/cplantbox-build/src/libCPlantBox.a"
 cmake --build build -j 4
 ctest --test-dir build --output-on-failure
 
-# what it wrote is valid encoding3d; its growing log replayed in a coupling session
-encoding3d validate build/cplantbox/cplantbox_out/*.glb
-ENCODING3D_CPLANTBOX_LOG=build/cplantbox/cplantbox_out/anagallis_log/scene.fspm.json \
+# what it wrote is valid EcoBox; its growing log replayed in a coupling session
+ecobox validate build/cplantbox/cplantbox_out/*.glb
+ECOBOX_CPLANTBOX_LOG=build/cplantbox/cplantbox_out/anagallis_log/scene.ecobox.json \
   pytest bindings/python/test/test_coupling.py -k platform_log
 ```
 

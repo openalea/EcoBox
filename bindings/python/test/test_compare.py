@@ -1,4 +1,4 @@
-"""Comparing a codec's dumps with the conformance files' expected values (encoding3d compare, compare-all)."""
+"""Comparing a codec's dumps with the conformance files' expected values (ecobox compare, compare-all)."""
 import json
 import os
 import shutil
@@ -6,8 +6,8 @@ import shutil
 import pytest
 
 from conftest import CONFORMANCE
-from openalea.encoding3d.cli import main
-from openalea.encoding3d.compare import compare, compare_all
+from openalea.ecobox.cli import main
+from openalea.ecobox.compare import compare, compare_all
 
 
 @pytest.mark.parametrize("actual, expected, equal", [
@@ -81,7 +81,7 @@ def test_compare_all_the_instances_and_archives(tmp_path):
         json.dump(values, file)
     assert compare_all(dumps, CONFORMANCE)["instances/frame_000000.evaluated.json"]
     written = [os.path.join(folder, file) for folder, _, files in os.walk(tmp_path / "written") for file in files
-               if file.endswith((".glb", ".fspm.zip"))]
+               if file.endswith((".glb", ".ecobox"))]
     assert main(["validate"] + written) == 0
 
 

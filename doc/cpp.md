@@ -1,16 +1,16 @@
 # Reading and writing in C++, and CPlantBox
 
-`bindings/cpp/` holds the C++ codec (C++17). It reads and writes encoding3d files and passes the conformance check; its
+`bindings/cpp/` holds the C++ codec (C++17). It reads and writes EcoBox files and passes the conformance check; its
 tests run in `.github/workflows/cpp-codec.yml` on Linux, macOS and Windows. In `bindings/cpp/cplantbox/` is CPlantBox's
 adapter, a proposal for CPlantBox, tested by hand (below).
 
-Licence: GPL-3.0, as CPlantBox (the rest of encoding3d is CeCILL-C).
+Licence: GPL-3.0, as CPlantBox (the rest of EcoBox is CeCILL-C).
 
 ## Building
 
 ```bash
 cmake -S bindings/cpp -B build && cmake --build build && ctest --test-dir build
-cmake --install build --prefix /some/prefix         # then: find_package(encoding3d), encoding3d::encoding3d
+cmake --install build --prefix /some/prefix         # then: find_package(ecobox), ecobox::ecobox
 ```
 
 The dependencies, nlohmann_json and minizip-ng (archives: ZIP64, deflate through zlib, lzma through liblzma), are used
@@ -20,27 +20,27 @@ built static with deflate and lzma only).
 ## The format's own tables
 
 ```cpp
-#include <encoding3d/encoding3d.hpp>
+#include <ecobox/ecobox.hpp>
 
-auto frame = encoding3d::read_frame("scene.glb");
+auto frame = ecobox::read_frame("scene.glb");
 const auto &segments = frame.data_structure("RootPopulation").entity_set("SubOrgan");
 const auto &length = segments.column("length").as<double>();     // one value per segment
 const auto unit = segments.variables.at("length").unit;          // its declared unit, e.g. "m"
 
-encoding3d::EntitySet organs("Organ", 5);
+ecobox::EntitySet organs("Organ", 5);
 organs.set("id", std::vector<std::int64_t>{1, 2})
     .set("parent", std::vector<std::int64_t>{-1, 1})
     .set("edge_type", {"none", "branch"})
     .set("length", std::vector<double>{0.12, 0.05});
-encoding3d::Variable declaration;
+ecobox::Variable declaration;
 declaration.unit = "m";
 declaration.standard_name = "length";
 organs.declare("length", declaration);
-encoding3d::DataStructure plants("plants");
+ecobox::DataStructure plants("plants");
 plants.entity_sets.push_back(organs);
-encoding3d::Frame written;
+ecobox::Frame written;
 written.data_structures.push_back(plants);
-encoding3d::write_frame("plants.glb", written);
+ecobox::write_frame("plants.glb", written);
 ```
 
 A column holds a vector of numbers (any integer or float type), `bool` or `std::string`. With a `width` of 2 or
@@ -55,34 +55,34 @@ and `derived` fields (`DerivedField`); its `parts` are keys, found through the f
 `parts/<key>.glb` next to it).
 
 ```cpp
-auto frame = encoding3d::read_frame("run.fspm.zip/frame_000003.glb");    // a folder's file, or an archive's
+auto frame = ecobox::read_frame("run.ecobox/frame_000003.glb");    // a folder's file, or an archive's
 const auto &sections = frame.data_structure("RootPopulation").instance_set("sections");
-auto potentials = encoding3d::evaluate(frame, "water_potential");      // one vector per instance
-auto part = encoding3d::frame_part(frame, sections.parts[0]);          // a Template or an Operator
+auto potentials = ecobox::evaluate(frame, "water_potential");      // one vector per instance
+auto part = ecobox::frame_part(frame, sections.parts[0]);          // a Template or an Operator
 
-encoding3d::Frame written;                                             // writing: parts added by content
-const auto key = encoding3d::add_part(written, encoding3d::Operator::dense(4, 2, {1, 0, 0.75, 0.25, 0.5, 0.5, 0.25, 0.75}));
+ecobox::Frame written;                                             // writing: parts added by content
+const auto key = ecobox::add_part(written, ecobox::Operator::dense(4, 2, {1, 0, 0.75, 0.25, 0.5, 0.5, 0.25, 0.75}));
 // ... an InstanceSet whose parts hold key, in a data structure of written
-encoding3d::write_frame("frames/frame_000000.glb", written);           // and frames/parts/<key>.glb, once
-encoding3d::pack_archive("frames", "run.fspm.zip");                    // deflate; "stored" or "lzma"
+ecobox::write_frame("frames/frame_000000.glb", written);           // and frames/parts/<key>.glb, once
+ecobox::pack_archive("frames", "run.ecobox");                    // deflate; "stored" or "lzma"
 ```
 
 A `solve` operator is solved by a dense LU factorisation (with partial pivoting), once per operator and evaluation.
 
 ## Coupling with other platforms
 
-`encoding3d/coupling.hpp` is a participant of the coupling sessions encoding3d's coordinator runs
-([Coupling platforms](coupling.md)): `encoding3d::coupling::Participant(declaration)` joins one (the declaration as its
+`ecobox/coupling.hpp` is a participant of the coupling sessions EcoBox's coordinator runs
+([Coupling platforms](coupling.md)): `ecobox::coupling::Participant(declaration)` joins one (the declaration as its
 JSON; the address and name from the environment when launched by the coordinator), `next_turn()` gives each turn's
 inputs until the session stops, `send_update(frame)` answers. Its folder transport needs nothing; its ZeroMQ transport
-is built when CMake finds libzmq (`ENCODING3D_WITH_ZMQ`, on by default; `has_zeromq()` tells). The tool
-`encoding3d_coupling_conformance` is its program for the conformance sessions.
+is built when CMake finds libzmq (`ECOBOX_WITH_ZMQ`, on by default; `has_zeromq()` tells). The tool
+`ecobox_coupling_conformance` is its program for the conformance sessions.
 
 ## CPlantBox
 
 ```{note}
 **A proposal for CPlantBox.** This adapter is a first proposal for CPlantBox's team to take over; it lives here until
-they adopt it, then moves into CPlantBox. encoding3d does not depend on it: its requirements and CI never install
+they adopt it, then moves into CPlantBox. EcoBox does not depend on it: its requirements and CI never install
 CPlantBox. To build and test it by hand, see `bindings/cpp/cplantbox/README.md`.
 ```
 
@@ -90,44 +90,44 @@ Build the adapter against CPlantBox's sources and its library:
 
 ```bash
 cmake -S CPlantBox -B cpb -DCPB_BUILD_PYTHON=OFF -DPIAFMUNCH=OFF -DCPB_BUILD_SHARED=OFF && cmake --build cpb --target CPlantBox
-cmake -S bindings/cpp -B build -DENCODING3D_CPLANTBOX_SOURCE_DIR=$PWD/CPlantBox \
-      -DENCODING3D_CPLANTBOX_LIBRARY=$PWD/cpb/src/libCPlantBox.a
+cmake -S bindings/cpp -B build -DECOBOX_CPLANTBOX_SOURCE_DIR=$PWD/CPlantBox \
+      -DECOBOX_CPLANTBOX_LIBRARY=$PWD/cpb/src/libCPlantBox.a
 ```
 
 ```cpp
-#include <encoding3d/cplantbox.hpp>
+#include <ecobox/cplantbox.hpp>
 
 auto plant = std::make_shared<CPlantBox::MappedPlant>(1);
 plant->readParameters("fspm2023.xml");
 plant->initialize();
 plant->simulate(28., false);
 
-auto frame = encoding3d::cplantbox::to_frame(*plant);              // Plant, Organ, SubOrgan; time in days
-encoding3d::cplantbox::add_geometry(frame.data_structures[0], plant);   // leaves and stems, triangles
+auto frame = ecobox::cplantbox::to_frame(*plant);              // Plant, Organ, SubOrgan; time in days
+ecobox::cplantbox::add_geometry(frame.data_structures[0], plant);   // leaves and stems, triangles
 plant->setRectangularGrid({-10, -10, -40}, {10, 10, 0}, {4, 4, 8}, false);
-auto soil = encoding3d::cplantbox::soil_grid(*plant);
-frame.mappings.push_back(encoding3d::cplantbox::segments_in_soil(*plant, frame.data_structures[0], soil));
+auto soil = ecobox::cplantbox::soil_grid(*plant);
+frame.mappings.push_back(ecobox::cplantbox::segments_in_soil(*plant, frame.data_structures[0], soil));
 frame.data_structures.push_back(soil);
-encoding3d::write_frame("plant.glb", frame);
+ecobox::write_frame("plant.glb", frame);
 
 // A soil solver's values per cell (DuMux, or Python), CPlantBox's hydraulics per node and per segment
 // (PlantHydraulicModel: rx, radial fluxes), each declared with its unit and standard name
-encoding3d::Variable potential;
+ecobox::Variable potential;
 potential.unit = "cm[H2O]";
 potential.standard_name = "soil_water_potential";
-encoding3d::cplantbox::add_cell_values(soil, *plant, {{"soil_water_potential", sx, potential}});
+ecobox::cplantbox::add_cell_values(soil, *plant, {{"soil_water_potential", sx, potential}});
 potential.standard_name = "water_potential";
-encoding3d::cplantbox::add_node_values(frame.data_structures[0], *plant, {{"xylem_potential", rx, potential}});
-encoding3d::Variable uptake;
+ecobox::cplantbox::add_node_values(frame.data_structures[0], *plant, {{"xylem_potential", rx, potential}});
+ecobox::Variable uptake;
 uptake.unit = "cm3/d";
 uptake.standard_name = "root_water_uptake";
-encoding3d::cplantbox::add_segment_values(frame.data_structures[0], *plant, {{"radial_flux", fluxes, uptake}});
+ecobox::cplantbox::add_segment_values(frame.data_structures[0], *plant, {{"radial_flux", fluxes, uptake}});
 
 // A frame (CPlantBox's, or another platform's) as a static CPlantBox root system
-auto roots = encoding3d::cplantbox::to_root_system(encoding3d::read_frame("roots.glb").data_structures[0]);
+auto roots = ecobox::cplantbox::to_root_system(ecobox::read_frame("roots.glb").data_structures[0]);
 ```
 
-| encoding3d | CPlantBox |
+| EcoBox | CPlantBox |
 |---|---|
 | Plant (rank 1), id 0 | the organism |
 | Organ (rank 5, scale `mixed`), id 1 + organ id | a seed, a root or a stem (labelled `RootAxis`, `ShootAxis`: a whole axis), a leaf |
@@ -138,7 +138,7 @@ auto roots = encoding3d::cplantbox::to_root_system(encoding3d::read_frame("roots
 
 CPlantBox's core has no soil model: the soil's values come from a solver outside it, which hands them to CPlantBox
 per cell. `add_cell_values` writes them in the soil grid's cells, reordered from CPlantBox's cell order (x fastest) to
-encoding3d's (C order of x, y, z). `add_node_values` gives each segment its distal node's value.
+EcoBox's (C order of x, y, z). `add_node_values` gives each segment its distal node's value.
 
 CPlantBox has two scales below the plant. `to_root_system` reads frames with more scales by what they hold: the
 segments are the entity set with segment ends, and the organs are the set their `complex` points to. For example,

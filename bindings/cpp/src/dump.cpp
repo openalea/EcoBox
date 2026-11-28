@@ -1,11 +1,11 @@
 // A frame as plain JSON values, in the layout of the conformance files' expected values (conformance/README.md), and
-// the comparison `encoding3d compare` makes.
-#include "encoding3d/encoding3d.hpp"
+// the comparison `ecobox compare` makes.
+#include "ecobox/ecobox.hpp"
 
 #include <cmath>
 #include <type_traits>
 
-namespace encoding3d {
+namespace ecobox {
 
 namespace {
 
@@ -257,4 +257,4 @@ std::vector<std::string> compare(const json &actual, const json &expected, const
     return {};
 }
 
-} // namespace encoding3d
+} // namespace ecobox

@@ -1,4 +1,4 @@
-// Tutorial 2c: CPlantBox writes and reads encoding3d (README.md explains each part).
+// Tutorial 2c: CPlantBox writes and reads EcoBox (README.md explains each part).
 //
 //     cplantbox_tutorial MODELPARAMETER OUT       MODELPARAMETER: CPlantBox's modelparameter/structural folder
 #include <cmath>
@@ -6,14 +6,14 @@
 #include <iostream>
 #include <numeric>
 
-#include "encoding3d/cplantbox.hpp"
-#include "encoding3d/encoding3d.hpp"
+#include "ecobox/cplantbox.hpp"
+#include "ecobox/ecobox.hpp"
 
 #include "MappedOrganism.h"
 #include "Plant.h"
 
 namespace filesystem = std::filesystem;
-using namespace encoding3d;
+using namespace ecobox;
 
 int main(int count, char **arguments) {
     if (count != 3) {

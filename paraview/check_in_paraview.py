@@ -1,8 +1,8 @@
 """
-The plugin inside ParaView: loads plugin_encoding3d.py, opens conformance files and a sequence, checks their blocks,
+The plugin inside ParaView: loads plugin_ecobox.py, opens conformance files and a sequence, checks their blocks,
 arrays and time steps, and renders a picture of each; then a frame with views (one block per layer, drawn by the
 plugin as its layers when shown, the configurations' drop-down, "Save Views", a declared unit on its array and in its
-colour legend's title), and selection by scale (the filter "encoding3d Select at scale", its Scale drop-down, its
+colour legend's title), and selection by scale (the filter "EcoBox Select at scale", its Scale drop-down, its
 Isolate and Put Back buttons).
 
     pvpython paraview/check_in_paraview.py conformance [output folder]
@@ -11,38 +11,38 @@ A design check, by hand (no test runs it): a sequence with its views.json (e.g. 
 SceneRecorder(frame_views="default", display_period=...) frames of plants with shoots, roots and sections, and a soil
 grid) opened and shown as the GUI's Apply does (each layer its colouring and opacity, with no macro), a configuration
 of distinct colour maps added and chosen in the drop-down, the display saved back unchanged and changed (the round
-trip, "Save Views" and "Save As"), then selections by the filter "encoding3d Select at scale" (cells picked as a click
+trip, "Save Views" and "Save As"), then selections by the filter "EcoBox Select at scale" (cells picked as a click
 would, the filter made with ParaView's selection as the GUI makes it, its Scale switched, the time stepped), shown by
 its buttons isolated, in a panel, one over another, and put back; a screenshot of each step in the output folder, to
 look at (colours, opacities, tubes, hidden layers, isolation). Run it on a copy of the frames: the views file is put
 back as it was, but the check writes it meanwhile.
 
-    pvbatch paraview/check_in_paraview.py --design copy/frames/scene.fspm.json screenshots
+    pvbatch paraview/check_in_paraview.py --design copy/frames/scene.ecobox.json screenshots
 
 An instances check, by hand: the conformance sequence instances/ (specification §12: root segments drawn by sections,
-instances of shared templates, with a derived field) copied with a views.json, opened as a folder and as a .fspm.zip
+instances of shared templates, with a derived field) copied with a views.json, opened as a folder and as a .ecobox
 archive; the sections drawn as placed templates with their own fields, a section picked and selected at the scale of
-its segment (the filter "encoding3d Select at scale"), its derived field rebuilt and compared with
-openalea.encoding3d.evaluate, isolated, shown in a panel, put back; "Evaluate Derived Fields" on the reader; a
+its segment (the filter "EcoBox Select at scale"), its derived field rebuilt and compared with
+openalea.ecobox.evaluate, isolated, shown in a panel, put back; "Evaluate Derived Fields" on the reader; a
 screenshot of each step.
 
     pvbatch paraview/check_in_paraview.py --instances screenshots
 
-Given a sequence (a platform's run: its index, its folder or its .fspm.zip archive), the same instances check on
+Given a sequence (a platform's run: its index, its folder or its .ecobox archive), the same instances check on
 it: its last frame with an instance set that has derived fields opened (its views.json's layers if it has one), an
 instance picked (a few, spread over the set), selected at its owners' scale, its derived field rebuilt and compared
-with openalea.encoding3d.evaluate, isolated, put back; a screenshot of each.
+with openalea.ecobox.evaluate, isolated, put back; a screenshot of each.
 
-    pvbatch paraview/check_in_paraview.py --instances screenshots run/frames/scene.fspm.json
+    pvbatch paraview/check_in_paraview.py --instances screenshots run/frames/scene.ecobox.json
 
 A large run's check, by hand: a sequence whose views hide an instances layer (metafspm's sections, drawn once a day
 for some plants), opened at a day (12 by default): the hidden layer an empty block; a root segment with a section
 picked and selected at the default Scale ("picked": its own, its section alone placed and its derived field equal to
-openalea.encoding3d.evaluate's), shown in a panel (the selection Apply drew in the view hidden, then shown again by
+openalea.ecobox.evaluate's), shown in a panel (the selection Apply drew in the view hidden, then shown again by
 Put Back), at Axis and at Plant; the next frame without sections (half a day later) reported; the cells and the peak
 memory of each step printed.
 
-    pvbatch paraview/check_in_paraview.py --large run/frames.fspm.zip [day]
+    pvbatch paraview/check_in_paraview.py --large run/frames.ecobox [day]
 """
 import os
 import sys
@@ -58,8 +58,8 @@ pictures = None if LARGE else (sys.argv[2] if len(sys.argv) > 2 else None) if IN
     (sys.argv[2 + DESIGN] if len(sys.argv) > 2 + DESIGN else None)
 # (not "output": a Programmable Filter removes that name from the main module once it has run)
 
-simple.LoadPlugin(os.path.join(HERE, "plugin_encoding3d.py"), ns=globals())
-import encoding3d_displays  # noqa: E402       (on ParaView's path once the plugin is loaded)
+simple.LoadPlugin(os.path.join(HERE, "plugin_ecobox.py"), ns=globals())
+import ecobox_displays  # noqa: E402       (on ParaView's path once the plugin is loaded)
 
 
 def arrays(source) -> set:
@@ -114,7 +114,7 @@ def pairs(values: list, size: int) -> dict:
 
 def check_drawn(display, layers: list, selection: bool = False) -> None:
     """*display* drawn as *layers* say: shown blocks, colourings, solid colours, opacities."""
-    from openalea.encoding3d import views
+    from openalea.ecobox import views
     found = drawn(display)
     if selection:
         layers = [dict(layer, visible=True) for layer in layers]
@@ -160,20 +160,20 @@ def visible(item, view) -> bool:
 
 
 def check_conformance() -> None:
-    roots = encoding3dreader(FileName=os.path.join(conformance, "soil_and_roots.glb"))  # noqa: F821
+    roots = EcoBoxreader(FileName=os.path.join(conformance, "soil_and_roots.glb"))  # noqa: F821
     roots.UpdatePipeline()
     found = arrays(roots)
     for name in ("SubOrgan.water_potential", "Axis.branching_order", "Voxel.soil_water_potential"):
         assert name in found, (name, sorted(found))
-    roots_only = encoding3dreader(FileName=os.path.join(conformance, "root_system.glb"))  # noqa: F821
+    roots_only = EcoBoxreader(FileName=os.path.join(conformance, "root_system.glb"))  # noqa: F821
     picture(roots_only, "root_system", "SubOrgan.water_potential", side=True)
 
-    shoot = encoding3dreader(FileName=os.path.join(conformance, "wheat_shoot.glb"))  # noqa: F821
+    shoot = EcoBoxreader(FileName=os.path.join(conformance, "wheat_shoot.glb"))  # noqa: F821
     shoot.UpdatePipeline()
     assert "SubOrgan.PARa" in arrays(shoot)
     picture(shoot, "wheat_shoot", "SubOrgan.PARa")
 
-    sequence = encoding3dreader(FileName=os.path.join(conformance, "growing_sequence", "scene.fspm.json"))  # noqa: F821
+    sequence = EcoBoxreader(FileName=os.path.join(conformance, "growing_sequence", "scene.ecobox.json"))  # noqa: F821
     sequence.UpdatePipelineInformation()
     assert list(sequence.TimestepValues) == [0., 1., 2.], list(sequence.TimestepValues)
     counts = []
@@ -192,12 +192,12 @@ def check_conformance() -> None:
     # Without the plugin: ParaView's own glTF reader shows the geometry and the display copies (float32 point data)
     import tempfile
 
-    from openalea import encoding3d
-    from openalea.encoding3d.display import add_display
+    from openalea import ecobox
+    from openalea.ecobox.display import add_display
 
     with tempfile.TemporaryDirectory() as directory:
         copied = os.path.join(directory, "roots_display.glb")
-        encoding3d.write(copied, add_display(encoding3d.read(os.path.join(conformance, "root_system.glb")),
+        ecobox.write(copied, add_display(ecobox.read(os.path.join(conformance, "root_system.glb")),
                                              ["water_potential"]))
         plain = simple.glTFReader(FileName=copied)          # ParaView's own reader, not the plugin
         plain.UpdatePipeline()
@@ -209,7 +209,7 @@ def check_conformance() -> None:
     # Views" writes the display back; a picked segment grows to its axis, isolated, then put back
     import shutil
 
-    from openalea.encoding3d import views
+    from openalea.ecobox import views
 
     with tempfile.TemporaryDirectory() as directory:
         shutil.copy(os.path.join(conformance, "root_system.glb"), directory)
@@ -219,17 +219,17 @@ def check_conformance() -> None:
                   {"name": "mesh", "source": {"data_structure": "root_system", "kind": "mesh", "mesh": "roots"},
                    "color_by": None, "opacity": 0.3, "visible": False}]
         path = os.path.join(directory, views.VIEWS_FILE)
-        views.write_views(path, {"encoding3d_views": 1, "active": "default",
+        views.write_views(path, {"ecobox_views": 1, "active": "default",
                                  "configurations": {"default": {"layers": layers},
                                                     "mesh only": {"layers": layers[1:]}}})
-        viewed = encoding3dreader(FileName=os.path.join(directory, "root_system.glb"))  # noqa: F821
+        viewed = EcoBoxreader(FileName=os.path.join(directory, "root_system.glb"))  # noqa: F821
         assert configuration_names(viewed) == ["default", "mesh only"], configuration_names(viewed)
         viewed.UpdatePipeline()
         assert block_names(viewed) == ["roots", "mesh"], block_names(viewed)
         view = simple.GetActiveViewOrCreate("RenderView")
         display = simple.Show(viewed, view)                   # as the GUI's Apply: drawn as its layers
         check_drawn(display, views.configuration(views.read_views(path))[1])
-        encoding3d_displays.show_scalar_bars(display.SMProxy, view.SMProxy)   # (the GUI's Apply shows them)
+        ecobox_displays.show_scalar_bars(display.SMProxy, view.SMProxy)   # (the GUI's Apply shows them)
         title = simple.GetScalarBar(simple.GetColorTransferFunction("SubOrgan.water_potential"), view).Title
         assert title == "SubOrgan.water_potential [MPa]", title            # the legend: its variable's unit
         from vtkmodules.vtkCommonCore import vtkDataArray
@@ -242,7 +242,7 @@ def check_conformance() -> None:
         picture(viewed, "root_system_views", None, side=True)
 
         lateral = pick(viewed, "roots", "Axis.id", 101.)
-        selection = encoding3dSelectatscale(Input=viewed)  # noqa: F821       (ParaView's selection, as the GUI takes it)
+        selection = EcoBoxSelectatscale(Input=viewed)  # noqa: F821       (ParaView's selection, as the GUI takes it)
         assert selection.Selection is not None
         assert scale_names(selection) == ["picked", "Plant", "Axis", "SubOrgan"], scale_names(selection)
         assert selection.Scale == "picked"                             # the default: the picked cells' own scale
@@ -316,7 +316,7 @@ def check_design(index_path: str) -> None:
     import numpy as np
     from vtkmodules.util.numpy_support import vtk_to_numpy
 
-    from openalea.encoding3d import views
+    from openalea.ecobox import views
 
     views_file = os.path.join(os.path.dirname(os.path.abspath(index_path)), views.VIEWS_FILE)
     shutil.copy(views_file, views_file + ".before_check")
@@ -337,7 +337,7 @@ def check_design(index_path: str) -> None:
         document = views.save_configuration(document, "distinct colour maps", distinct, active=False)
         views.write_views(views_file, views.save_configuration(document, "roots and sections", roots_only,
                                                                active=False))
-        reader = encoding3dreader(FileName=os.path.abspath(index_path))  # noqa: F821
+        reader = EcoBoxreader(FileName=os.path.abspath(index_path))  # noqa: F821
         names = configuration_names(reader)
         print("configurations", names)
         assert names == [name, "distinct colour maps", "roots and sections"], names
@@ -354,14 +354,14 @@ def check_design(index_path: str) -> None:
         display = simple.Show(reader, view)                   # as the GUI's Apply: no macro, drawn as the layers
         check_drawn(display, layers)
         print("drawn", json.dumps(drawn(display)))
-        encoding3d_displays.show_scalar_bars(display.SMProxy, view.SMProxy)   # (the GUI's Apply shows them)
+        ecobox_displays.show_scalar_bars(display.SMProxy, view.SMProxy)   # (the GUI's Apply shows them)
         side_view(view)
         screenshot(view, "1_default_configuration")
 
         reader.Configuration = "distinct colour maps"         # the drop-down, Apply: drawn again
         simple.Render(view)
         check_drawn(display, distinct)
-        encoding3d_displays.show_scalar_bars(display.SMProxy, view.SMProxy)
+        ecobox_displays.show_scalar_bars(display.SMProxy, view.SMProxy)
         colourings = views.block_displays(distinct, set(reader.CellData.keys()))["colourings"]
         firsts = {array: tuple(list(simple.GetColorTransferFunction(array).RGBPoints)[1:4]) for _, array in colourings}
         print("first colour of each layer's map", firsts)
@@ -389,7 +389,7 @@ def check_design(index_path: str) -> None:
         axes = vtk_to_numpy(tubes.GetCellData().GetArray("Axis.id"))
         lateral = float(axes.max())                           # the last axis: a lateral root
         pick(reader, roots, "Axis.id", lateral)
-        selection = encoding3dSelectatscale(Input=reader)  # noqa: F821   (the GUI's Filters > encoding3d, Apply)
+        selection = EcoBoxSelectatscale(Input=reader)  # noqa: F821   (the GUI's Filters > EcoBox, Apply)
         scales = scale_names(selection)
         print("scales", scales)
         assert scales[:2] == ["picked", "Plant"] and "Axis" in scales and "Compartment" in scales, scales
@@ -419,7 +419,7 @@ def check_design(index_path: str) -> None:
 
         segment = float(vtk_to_numpy(tubes.GetCellData().GetArray("SubOrgan.id"))[np.flatnonzero(axes == lateral)[0]])
         pick(reader, roots, "SubOrgan.id", segment)
-        selection = encoding3dSelectatscale(Input=reader, Scale="SubOrgan")  # noqa: F821
+        selection = EcoBoxSelectatscale(Input=reader, Scale="SubOrgan")  # noqa: F821
         simple.Show(selection, view)
         selection.InvokeCommand("Isolate")
         assert cells(selection, sections) > 0                 # the hidden layer's part: the segment's section
@@ -433,7 +433,7 @@ def check_design(index_path: str) -> None:
         shoot_data = data.GetBlock(block_names(reader).index(shoot))
         plant = float(vtk_to_numpy(shoot_data.GetCellData().GetArray("Plant.id"))[0])
         pick(reader, shoot, "Plant.id", plant)
-        plant_selection = encoding3dSelectatscale(Input=reader, Scale="Plant")  # noqa: F821
+        plant_selection = EcoBoxSelectatscale(Input=reader, Scale="Plant")  # noqa: F821
         plant_selection.InvokeCommand("ShowInPanel")
         layout = simple.GetLayout(view)
         layout.SetSize(1600, 700)
@@ -444,7 +444,7 @@ def check_design(index_path: str) -> None:
         plant_axes = vtk_to_numpy(servermanager.Fetch(plant_selection).GetBlock(
             block_names(plant_selection).index(roots)).GetCellData().GetArray("Axis.id"))
         pick(plant_selection, roots, "Axis.id", float(plant_axes.max()))
-        axis_selection = encoding3dSelectatscale(Input=plant_selection, Scale="Axis")  # noqa: F821
+        axis_selection = EcoBoxSelectatscale(Input=plant_selection, Scale="Axis")  # noqa: F821
         simple.Show(axis_selection, panel)
         axis_selection.InvokeCommand("Isolate")               # in the active view: the panel
         assert not visible(plant_selection, panel) and visible(axis_selection, panel)
@@ -472,7 +472,7 @@ def check_design(index_path: str) -> None:
         assert saved == [views.filled(layer) for layer in roots_only], (saved, roots_only)
     finally:
         shutil.move(views_file + ".before_check", views_file)
-    print("encoding3d design check: done, look at the screenshots in", pictures)
+    print("EcoBox design check: done, look at the screenshots in", pictures)
 
 
 def check_instances() -> None:
@@ -483,14 +483,14 @@ def check_instances() -> None:
     import numpy as np
     from vtkmodules.util.numpy_support import vtk_to_numpy
     import zipfile
-    from openalea.encoding3d import evaluate, read
-    from openalea.encoding3d.archive import sequence_members
+    from openalea.ecobox import evaluate, read
+    from openalea.ecobox.archive import sequence_members
     source = os.path.join(HERE, os.pardir, "conformance", "instances")
-    folder = tempfile.mkdtemp(prefix="encoding3d_instances_")
+    folder = tempfile.mkdtemp(prefix="ecobox_instances_")
     try:
         frames = os.path.join(folder, "frames")
         shutil.copytree(source, frames, ignore=shutil.ignore_patterns("expected", "*.json", "embedded.glb"))
-        shutil.copy(os.path.join(source, "scene.fspm.json"), frames)
+        shutil.copy(os.path.join(source, "scene.ecobox.json"), frames)
         layers = [{"name": "roots", "source": {"data_structure": "root_system", "kind": "segments",
                                                "entity_set": "SubOrgan"},
                    "color_by": {"entity_set": "SubOrgan", "variable": "water_potential"}, "opacity": 0.4,
@@ -499,22 +499,22 @@ def check_instances() -> None:
                                                   "instance_set": "sections"},
                    "color_by": {"entity_set": "Cell", "variable": "area"}}]
         with open(os.path.join(frames, "views.json"), "w", encoding="utf-8") as file:
-            json.dump({"encoding3d_views": 1, "configurations": {"default": {"layers": layers}}}, file)
-        archive = os.path.join(folder, "run.fspm.zip")   # packed as encoding3d.pack does (its check needs jsonschema,
+            json.dump({"ecobox_views": 1, "configurations": {"default": {"layers": layers}}}, file)
+        archive = os.path.join(folder, "run.ecobox")   # packed as ecobox.pack does (its check needs jsonschema,
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:   # not in ParaView), the folder kept
-            for member in sequence_members(os.path.join(frames, "scene.fspm.json")):
+            for member in sequence_members(os.path.join(frames, "scene.ecobox.json")):
                 out.write(os.path.join(frames, member), member)
         view = simple.GetActiveViewOrCreate("RenderView")
         view.ViewSize = [900, 700]
-        for name, path in (("folder", os.path.join(frames, "scene.fspm.json")), ("archive", archive)):
-            reader = encoding3dreader(FileName=path)  # noqa: F821
+        for name, path in (("folder", os.path.join(frames, "scene.ecobox.json")), ("archive", archive)):
+            reader = EcoBoxreader(FileName=path)  # noqa: F821
             reader.UpdatePipeline()
             assert block_names(reader) == ["roots", "sections"], block_names(reader)
             assert list(reader.TimestepValues) == [0., 1.], list(reader.TimestepValues)
             data = servermanager.Fetch(reader)
             sections = data.GetBlock(1)
             found = {sections.GetCellData().GetArrayName(n) for n in range(sections.GetCellData().GetNumberOfArrays())}
-            assert {"Cell.area", "SubOrgan.id", "Axis.id", "encoding3d_instance"} <= found, found
+            assert {"Cell.area", "SubOrgan.id", "Axis.id", "ecobox_instance"} <= found, found
             assert "Cell.water_potential" not in found                # on demand
             assert "sections.age" not in found                        # every variable: All Instance Arrays
             reader.AllInstanceArrays = 1
@@ -526,14 +526,14 @@ def check_instances() -> None:
             side_view(view)
             simple.Render(view)
             screenshot(view, f"instances_{name}_1_opened")
-            pick(reader, "sections", "encoding3d_instance", 2.)
-            selection = encoding3dSelectatscale(Input=reader)  # noqa: F821
+            pick(reader, "sections", "ecobox_instance", 2.)
+            selection = EcoBoxSelectatscale(Input=reader)  # noqa: F821
             assert selection.Scale == "picked" and scale_names(selection)[0] == "picked", scale_names(selection)
             selection.UpdatePipeline()                                # the picked cells' own scale: SubOrgan
             grown = servermanager.Fetch(selection)
             block = grown.GetBlock(block_names(selection).index("sections"))
-            assert set(vtk_to_numpy(block.GetCellData().GetArray("encoding3d_instance")).tolist()) == {2}
-            frame_file = block.GetFieldData().GetAbstractArray("encoding3d_frame").GetValue(0)
+            assert set(vtk_to_numpy(block.GetCellData().GetArray("ecobox_instance")).tolist()) == {2}
+            frame_file = block.GetFieldData().GetAbstractArray("ecobox_frame").GetValue(0)
             expected = evaluate(read(frame_file), "water_potential", instances=[2])[0]
             rebuilt = vtk_to_numpy(block.GetCellData().GetArray("Cell.water_potential"))
             np.testing.assert_allclose(rebuilt, expected, rtol=1e-12)
@@ -567,7 +567,7 @@ def check_instances() -> None:
             side_view(view)
             screenshot(view, f"instances_{name}_4_every_derived_field")
             simple.Delete(reader)
-        print("encoding3d instances check: done" + (f", look at the screenshots in {pictures}" if pictures else ""))
+        print("EcoBox instances check: done" + (f", look at the screenshots in {pictures}" if pictures else ""))
     finally:
         shutil.rmtree(folder)
 
@@ -576,7 +576,7 @@ def check_instances_of(index_path: str, picks: int = 3) -> None:
     """A sequence's instances in ParaView: see this file's docstring."""
     import numpy as np
     from vtkmodules.util.numpy_support import vtk_to_numpy
-    from openalea.encoding3d import evaluate, read, read_index
+    from openalea.ecobox import evaluate, read, read_index
     found = None
     for entry in reversed(read_index(index_path)["frames"]):
         frame = read(entry["path"])
@@ -594,7 +594,7 @@ def check_instances_of(index_path: str, picks: int = 3) -> None:
           f"instances, {len(instance_set.parts)} parts, derived field {field.name} on {field.entity_set}")
     view = simple.GetActiveViewOrCreate("RenderView")
     view.ViewSize = [900, 700]
-    reader = encoding3dreader(FileName=index_path)  # noqa: F821
+    reader = EcoBoxreader(FileName=index_path)  # noqa: F821
     reader.UpdatePipeline(entry["time"])
     view.ViewTime = entry["time"]
     data = servermanager.Fetch(reader)
@@ -602,7 +602,7 @@ def check_instances_of(index_path: str, picks: int = 3) -> None:
     block = None
     for position, name in enumerate(names):
         leaf = data.GetBlock(position)
-        named = leaf.GetFieldData().GetAbstractArray("encoding3d_instance_set") if leaf is not None else None
+        named = leaf.GetFieldData().GetAbstractArray("ecobox_instance_set") if leaf is not None else None
         if named is not None and named.GetValue(0) == instance_set.name:
             block = name
     assert block is not None, f"no block of instance set {instance_set.name} in {names}"
@@ -625,18 +625,18 @@ def check_instances_of(index_path: str, picks: int = 3) -> None:
     for k, row in enumerate(np.linspace(0, instance_set.count - 1, picks).astype(int).tolist()):
         owner = int(instance_set.columns["owner"][row])
         if owner_block(owner) == block:
-            pick(reader, block, "encoding3d_instance", float(row))
+            pick(reader, block, "ecobox_instance", float(row))
         else:
             pick(reader, owner_block(owner), owners_array, float(owner))
-        selection = encoding3dSelectatscale(Input=reader, Scale=instance_set.owners)  # noqa: F821
+        selection = EcoBoxSelectatscale(Input=reader, Scale=instance_set.owners)  # noqa: F821
         selection.UpdatePipeline(entry["time"])
         grown = servermanager.Fetch(selection)
         leaf = grown.GetBlock(block_names(selection).index(block))
-        picked = vtk_to_numpy(leaf.GetCellData().GetArray("encoding3d_instance"))
+        picked = vtk_to_numpy(leaf.GetCellData().GetArray("ecobox_instance"))
         same_owner = np.flatnonzero(np.asarray(instance_set.columns["owner"]) == owner).tolist()
         assert set(picked.tolist()) == set(same_owner), (set(picked.tolist()), same_owner)
-        picked_rows = vtk_to_numpy(leaf.GetCellData().GetArray("encoding3d_instance")) == row
-        rows = vtk_to_numpy(leaf.GetCellData().GetArray(f"encoding3d_template_row.{field.entity_set}"))[picked_rows]
+        picked_rows = vtk_to_numpy(leaf.GetCellData().GetArray("ecobox_instance")) == row
+        rows = vtk_to_numpy(leaf.GetCellData().GetArray(f"ecobox_template_row.{field.entity_set}"))[picked_rows]
         expected = evaluate(frame, field.name, instances=[row], data_structure=data_structure.id,
                             instance_set=instance_set.name)[0]
         rebuilt = vtk_to_numpy(leaf.GetCellData().GetArray(array))[picked_rows]
@@ -655,7 +655,7 @@ def check_instances_of(index_path: str, picks: int = 3) -> None:
         assert visible(reader, view)
         simple.Delete(selection)
     simple.Delete(reader)
-    print("encoding3d instances check of the run: done" + (f", look at the screenshots in {pictures}" if pictures
+    print("EcoBox instances check of the run: done" + (f", look at the screenshots in {pictures}" if pictures
                                                            else ""))
 
 
@@ -680,13 +680,13 @@ def check_large(index_path: str, day: float = 12.) -> None:
 def _check_large(index_path: str, day: float, messages) -> None:
     import numpy as np
     from vtkmodules.util.numpy_support import vtk_to_numpy
-    from openalea.encoding3d import evaluate, read, read_index, views
+    from openalea.ecobox import evaluate, read, read_index, views
     entries = read_index(index_path)["frames"]
     factor = {"s": 1. / 86400., "h": 1. / 24., "min": 1. / 1440., "d": 1.}[read_index(index_path).get("timeUnit", "d")]
     entry = min(entries, key=lambda item: abs(float(item["time"]) * factor - day))
     day = float(entry["time"]) * factor
     view = simple.GetActiveViewOrCreate("RenderView")
-    reader = encoding3dreader(FileName=index_path)  # noqa: F821
+    reader = EcoBoxreader(FileName=index_path)  # noqa: F821
     reader.UpdatePipeline(day)
     view.ViewTime = day
     names = block_names(reader)
@@ -715,13 +715,13 @@ def _check_large(index_path: str, day: float, messages) -> None:
     frame.close()
     simple.SelectCompositeDataIDs(IDs=[flat_index(reader, roots["name"]), 0, int(np.flatnonzero(ids == owner)[0])],
                                   FieldType="CELL", Source=reader)
-    selection = encoding3dSelectatscale(Input=reader)  # noqa: F821       (no Apply: the default Scale)
+    selection = EcoBoxSelectatscale(Input=reader)  # noqa: F821       (no Apply: the default Scale)
     assert selection.Scale == "picked", selection.Scale
     selection.UpdatePipeline(day)
     grown = servermanager.Fetch(selection)
     part = grown.GetBlock(block_names(selection).index(block))
-    assert set(vtk_to_numpy(part.GetCellData().GetArray("encoding3d_instance")).tolist()) == {row}
-    template_rows = vtk_to_numpy(part.GetCellData().GetArray(f"encoding3d_template_row.{field.entity_set}"))
+    assert set(vtk_to_numpy(part.GetCellData().GetArray("ecobox_instance")).tolist()) == {row}
+    template_rows = vtk_to_numpy(part.GetCellData().GetArray(f"ecobox_template_row.{field.entity_set}"))
     np.testing.assert_allclose(vtk_to_numpy(part.GetCellData().GetArray(f"{field.entity_set}.{field.name}")),
                                expected[template_rows], rtol=1e-12)
     print(f"picked (segment {owner}): {selection.GetDataInformation().GetNumberOfCells()} cells, its section's "
@@ -750,7 +750,7 @@ def _check_large(index_path: str, day: float, messages) -> None:
         print(f"day {next_day:g}: {cells(selection, block)} section cells; the filter says: {said[-1].strip()}")
     simple.Delete(selection)
     simple.Delete(reader)
-    print("encoding3d large run check: done, " + peak_memory())
+    print("EcoBox large run check: done, " + peak_memory())
 
 
 if DESIGN:
@@ -763,4 +763,4 @@ elif INSTANCES:
     check_instances()
 else:
     check_conformance()
-print("encoding3d reader: ok")
+print("EcoBox reader: ok")

@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 import generate
-from openalea.encoding3d import NO_ID, Variable, to_bytes, write_sequence
-from openalea.encoding3d.glb import pack, unpack
-from openalea.encoding3d.validate import validate_bytes, validate_sequence
+from openalea.ecobox import NO_ID, Variable, to_bytes, write_sequence
+from openalea.ecobox.glb import pack, unpack
+from openalea.ecobox.validate import validate_bytes, validate_sequence
 
 
 def messages(frame) -> str:
@@ -81,10 +81,10 @@ def test_unflagged_attribute():
 
 def test_schema_and_tables():
     document, binary = unpack(to_bytes(generate.root_system()))
-    document["extensions"]["FSPM_scene"]["frame"]["step"] = -1
+    document["extensions"]["ECOBOX_scene"]["frame"]["step"] = -1
     document["extensions"]["EXT_structural_metadata"]["propertyTables"][0]["count"] = 5
     text = str(validate_bytes(pack(document, binary)))
-    assert "FSPM_scene/frame/step" in text
+    assert "ECOBOX_scene/frame/step" in text
     assert "bytes of values" in text
 
 

@@ -7,9 +7,9 @@ end. This page gathers their explanations.
 :start-line: 2
 ```
 
-## Tutorial 1: encoding3d on its own
+## Tutorial 1: EcoBox on its own
 
-```{include} ../tutorials/01_encoding3d_alone/README.md
+```{include} ../tutorials/01_ecobox_alone/README.md
 :start-line: 2
 ```
 

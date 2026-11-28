@@ -17,11 +17,11 @@ import threading
 
 import numpy as np
 
-from openalea.encoding3d import (DataStructure, EntitySet, Frame, Mapping, NO_ID, Variable, read, read_index, to_bytes,
+from openalea.ecobox import (DataStructure, EntitySet, Frame, Mapping, NO_ID, Variable, read, read_index, to_bytes,
                               write_sequence)
-from openalea.encoding3d.coupling import (Coordinator, Declaration, EntitySetSpec, Link, MappingSpec, Participant,
+from openalea.ecobox.coupling import (Coordinator, Declaration, EntitySetSpec, Link, MappingSpec, Participant,
                                        VariableSpec)
-from openalea.encoding3d.dump import frame_to_dict
+from openalea.ecobox.dump import frame_to_dict
 
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 STEPS = 4
@@ -180,13 +180,13 @@ def generate(name: str, spec: dict, directory: str = DIRECTORY) -> None:
     with tempfile.TemporaryDirectory() as temporary:
         coordinator = Coordinator("files:" + os.path.join(temporary, "messages"), steps=STEPS, interval=1.,
                                   expect=["subject"], links=spec["links"], timeout=60,
-                                  replays={"peer": os.path.join(folder, "peer", "scene.fspm.json")},
+                                  replays={"peer": os.path.join(folder, "peer", "scene.ecobox.json")},
                                   record=os.path.join(temporary, "record"))
         thread = threading.Thread(target=reference, args=(coordinator.endpoint,), daemon=True)
         thread.start()
         coordinator.run()
         thread.join(60)
-        for entry in read_index(os.path.join(temporary, "record", "scene.fspm.json"))["frames"]:
+        for entry in read_index(os.path.join(temporary, "record", "scene.ecobox.json"))["frames"]:
             path = os.path.join(folder, "expected", "record", entry["file"].replace(".glb", ".json"))
             with open(path, "w", encoding="utf-8", newline="\n") as file:
                 file.write(_json(frame_to_dict(read(entry["path"]))))

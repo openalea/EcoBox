@@ -34,8 +34,8 @@ jobs:
       - name: Dump and write the conformance scenes with the C++ codec
         run: |
           cmake -S bindings/cpp -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --target encoding3d_conformance_run
-          ./build/encoding3d_conformance_run conformance out
+          cmake --build build --target ecobox_conformance_run
+          ./build/ecobox_conformance_run conformance out
       - uses: ./.github/actions/conformance
         with:
           dumps: out/dumps
@@ -43,9 +43,10 @@ jobs:
       # the coupling conformance sessions (specification §9, §11): the C++ participant, over ZeroMQ (libzmq) and a folder
       - name: The coupling conformance sessions
         run: |
+          sudo apt-get update -q
           sudo apt-get install -y -q libzmq3-dev
           cmake -S bindings/cpp -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build --target encoding3d_coupling_conformance
+          cmake --build build --target ecobox_coupling_conformance
           python -m pip install numpy jsonschema pyzmq .
-          encoding3d couple-conformance conformance/coupling --participant "$PWD/build/encoding3d_coupling_conformance"
+          ecobox couple-conformance conformance/coupling --participant "$PWD/build/ecobox_coupling_conformance"
 

@@ -7,7 +7,7 @@ Everything the platforms agree on is in the repository's `spec/` folder:
 | File | Content |
 |---|---|
 | `spec/specification.md` | the rules: data model, glTF layout, tables, variables, meshes, sequences, conformance |
-| `spec/schema/` | the JSON Schemas of the `FSPM_scene` extension and of a sequence's index |
+| `spec/schema/` | the JSON Schemas of the `ECOBOX_scene` extension and of a sequence's index |
 | `spec/vocabulary/standard_names.csv` | the standard names, with each platform's names for them |
 | `spec/vocabulary/labels.csv` | the entity labels, with their Plant Ontology terms |
 | `spec/vocabulary/enums.json` | the values of the enumerations (kinds, roles, edge types...) |
@@ -38,7 +38,7 @@ The CI then runs every codec against the new conformance files, and shows which 
   the extensions it does not read.
 - **Vocabulary review:** a standard name comes with its definition, canonical unit and kind, and is agreed by at
   least two platforms.
-- **One file, one version:** each file states the specification and vocabulary versions it follows (`FSPM_scene`'s
+- **One file, one version:** each file states the specification and vocabulary versions it follows (`ECOBOX_scene`'s
   `version` and `vocabulary`).
 
 ## Status

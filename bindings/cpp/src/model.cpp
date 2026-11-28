@@ -1,9 +1,9 @@
-#include "encoding3d/model.hpp"
+#include "ecobox/model.hpp"
 
 #include <algorithm>
 #include <numeric>
 
-namespace encoding3d {
+namespace ecobox {
 
 std::size_t Column::size() const {
     return std::visit([](const auto &column_values) { return column_values.size(); }, values);
@@ -250,4 +250,4 @@ Operator Operator::solve(std::size_t rows, std::size_t columns, SparseMatrix sys
     return made;
 }
 
-} // namespace encoding3d
+} // namespace ecobox

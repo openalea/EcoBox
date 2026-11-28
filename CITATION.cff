@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "If you use encoding3d, please cite it as below."
+message: "If you use EcoBox, please cite it as below."
 type: software
-title: "encoding3d: an exchange format for functional-structural plant model scenes"
+title: "EcoBox: an Ecosystem 3D simulation container, an exchange format for functional-structural plant model scenes"
 abstract: >-
-  encoding3d is an exchange format for whole functional-structural plant model (FSPM) scenes, across platforms and
+  EcoBox is an exchange format for whole functional-structural plant model (FSPM) scenes, across platforms and
   languages (openalea.metafspm, CPlantBox, GroIMP, VirtualPlantLab), based on glTF 2.0. Each time step is one glTF
   file holding the multiscale plant graphs, their state variables and parameters, their geometry and the
   environment's grids, with one shared vocabulary of variables; sequences of frames, shared parts and instances,
@@ -27,8 +27,8 @@ authors:
     affiliation: "CIRAD"
     orcid: "https://orcid.org/0000-0002-3293-4049"
 doi: "10.5281/zenodo.0000000"                            # stand-in: the concept DOI once Zenodo has minted it
-repository-code: "https://github.com/openalea/encoding3d"
-url: "https://encoding3d.readthedocs.io"
+repository-code: "https://github.com/openalea/ecobox"
+url: "https://ecobox.readthedocs.io"
 license: CECILL-C
 keywords:
   - functional-structural plant model

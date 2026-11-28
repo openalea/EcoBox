@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- GroIMP's encoding3d plugin: the 3D view of a GroIMP project exported as an encoding3d frame (.glb): the graph's scales,
+<!-- GroIMP's EcoBox plugin: the 3D view of a GroIMP project exported as an EcoBox frame (.glb): the graph's scales,
      topology and fields (GroImp, bindings/java/groimp), and the scene's geometry, each triangle with its node (meshed by
      GroIMP's glTF plugin, which it requires).
 
        mvn -f bindings/java/pom.xml install && mvn -f bindings/java/groimp/pom.xml install
-       mvn -f bindings/java/groimp-plugin/pom.xml package          the plugin's folder: target/plugin/encoding3d
+       mvn -f bindings/java/groimp-plugin/pom.xml package          the plugin's folder: target/plugin/ecobox
      (GroIMP's modules 3.0.0 and its glTF plugin 0.5 in the local repository; see test/run_in_groimp.sh)
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -12,10 +12,10 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>org.openalea</groupId>
-  <artifactId>encoding3d-groimp-plugin</artifactId>
+  <artifactId>ecobox-groimp-plugin</artifactId>
   <version>0.1.0</version>
   <packaging>jar</packaging>
-  <name>encoding3d, GroIMP's plugin</name>
+  <name>EcoBox, GroIMP's plugin</name>
   <licenses>
     <license>
       <name>GPL-3.0-or-later</name>
@@ -39,7 +39,7 @@
   <dependencies>
     <dependency>
       <groupId>org.openalea</groupId>
-      <artifactId>encoding3d-groimp</artifactId>
+      <artifactId>ecobox-groimp</artifactId>
       <version>0.1.0</version>
     </dependency>
     <dependency>
@@ -87,7 +87,7 @@
   </dependencies>
 
   <build>
-    <finalName>encoding3d</finalName>
+    <finalName>ecobox</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -106,7 +106,7 @@
             <phase>package</phase>
             <goals><goal>copy-dependencies</goal></goals>
             <configuration>
-              <outputDirectory>${project.build.directory}/plugin/encoding3d/ext</outputDirectory>
+              <outputDirectory>${project.build.directory}/plugin/ecobox/ext</outputDirectory>
               <includeScope>runtime</includeScope>
               <excludeGroupIds>com.fasterxml.jackson.core</excludeGroupIds>
             </configuration>
@@ -124,8 +124,8 @@
             <goals><goal>run</goal></goals>
             <configuration>
               <target>
-                <copy file="${project.build.directory}/encoding3d.jar" todir="${project.build.directory}/plugin/encoding3d"/>
-                <copy todir="${project.build.directory}/plugin/encoding3d">
+                <copy file="${project.build.directory}/ecobox.jar" todir="${project.build.directory}/plugin/ecobox"/>
+                <copy todir="${project.build.directory}/plugin/ecobox">
                   <fileset dir="${project.basedir}/src/main/resources" includes="plugin.xml,plugin.properties"/>
                 </copy>
               </target>

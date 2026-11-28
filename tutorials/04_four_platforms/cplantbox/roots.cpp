@@ -5,13 +5,13 @@
 #include <iostream>
 #include <map>
 
-#include "encoding3d/coupling.hpp"
-#include "encoding3d/cplantbox.hpp"
-#include "encoding3d/encoding3d.hpp"
+#include "ecobox/coupling.hpp"
+#include "ecobox/cplantbox.hpp"
+#include "ecobox/ecobox.hpp"
 
 #include "Plant.h"
 
-using namespace encoding3d;
+using namespace ecobox;
 
 namespace {
 

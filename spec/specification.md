@@ -1,9 +1,9 @@
-# encoding3d 0.4 specification
+# EcoBox 0.4 specification
 
 Status: draft (2026-11-06). 0.4 adds instances of shared templates, linear derived fields, shared parts and sequence
 archives to 0.3 (see "Changes from 0.3" at the end); a 0.1, 0.2 or 0.3 file is a valid 0.4 file. The key words MUST, SHOULD and MAY are to be read as in RFC 2119 (https://www.rfc-editor.org/rfc/rfc2119).
 
-encoding3d is an exchange format for whole functional-structural plant model scenes: multiscale plant graphs, their
+EcoBox is an exchange format for whole functional-structural plant model scenes: multiscale plant graphs, their
 variables and parameters, their geometry, and the environment's grids, at successive time steps. A **frame** (one
 time step) is one glTF 2.0 binary file (GLB). A **sequence** of frames is a folder of GLB files with an index, or that
 folder packed into one archive.
@@ -12,7 +12,7 @@ The language-neutral files of this version are part of the specification:
 
 | File | Content |
 |---|---|
-| `spec/schema/fspm_scene.schema.json` | JSON Schema of the `FSPM_scene` extension (§3), and of a shared part's (§12) |
+| `spec/schema/ecobox_scene.schema.json` | JSON Schema of the `ECOBOX_scene` extension (§3), and of a shared part's (§12) |
 | `spec/schema/index.schema.json` | JSON Schema of a sequence's index (§8) |
 | `spec/schema/views.schema.json` | JSON Schema of a sequence's optional views, `views.json` (§8.1) |
 | `spec/vocabulary/standard_names.csv` | the standard names, their canonical units and kinds, and each platform's names for them (§6) |
@@ -80,24 +80,24 @@ A frame holding only data structures with parameters, and no geometry, is a **pa
 A frame MUST be a GLB file (glTF 2.0 binary):
 
 1. All buffer views MUST be in the GLB's binary chunk. No external `.bin` files and no data URIs are allowed in 0.4.
-   A frame refers to a shared part by its key through `FSPM_scene` (§12), never through a glTF buffer.
+   A frame refers to a shared part by its key through `ECOBOX_scene` (§12), never through a glTF buffer.
 2. Every buffer view holding table values MUST start at a multiple of 8 bytes. The JSON chunk MUST be padded with
    spaces and the binary chunk with zeros to 8 bytes, as `EXT_structural_metadata` requires. The buffer's
    `byteLength` SHOULD be the binary chunk's padded length (glTF-Validator warns of more than 3 bytes of padding
    beyond the buffer).
-3. `extensionsUsed` MUST list `FSPM_scene` and `EXT_structural_metadata`, plus `EXT_mesh_features` when there are
-   meshes. `FSPM_scene` SHOULD NOT be listed in `extensionsRequired`, so that every glTF viewer opens the file.
-4. The glTF scene's root node, `fspm_scene`, turns the scene's frame (z up) into glTF's (y up), so that glTF viewers
+3. `extensionsUsed` MUST list `ECOBOX_scene` and `EXT_structural_metadata`, plus `EXT_mesh_features` when there are
+   meshes. `ECOBOX_scene` SHOULD NOT be listed in `extensionsRequired`, so that every glTF viewer opens the file.
+4. The glTF scene's root node, `ecobox_scene`, turns the scene's frame (z up) into glTF's (y up), so that glTF viewers
    show the scene upright: its `matrix` is a rotation of −90° about x (column-major
-   `[1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1]`). It is for viewers only: readers of the tables, and `FSPM_scene`'s
+   `[1,0,0,0, 0,0,-1,0, 0,1,0,0, 0,0,0,1]`). It is for viewers only: readers of the tables, and `ECOBOX_scene`'s
    origins, use the scene's frame. Under it, one node per data structure, named after its `id`, carries the data
    structure's origin as its `matrix` when the origin is not the identity; that node's children each hold one of the
    data structure's meshes.
 5. The file SHOULD be valid glTF for Khronos' glTF-Validator: no errors.
 
-## 3. The `FSPM_scene` extension
+## 3. The `ECOBOX_scene` extension
 
-The glTF root's `extensions.FSPM_scene` MUST follow `fspm_scene.schema.json`:
+The glTF root's `extensions.ECOBOX_scene` MUST follow `ecobox_scene.schema.json`:
 
 ```text
 {
@@ -176,11 +176,11 @@ A column is one property of the table's class:
     (signed) or maximum (unsigned) when it is free;
   - a text (`STRING`) column: a string the column does not hold; writers SHOULD use the empty string when it is free;
   - booleans: `BOOLEAN` has no `noData`, so a boolean column with missing values is written as `UINT8` (0 false,
-    1 true) with `noData` 255, and its class property declares `"extras": {"FSPM_boolean": true}`. Readers read it as
+    1 true) with `noData` 255, and its class property declares `"extras": {"ECOBOX_boolean": true}`. Readers read it as
     booleans with missing values.
 
   The reserved columns' `noData` (−1 in `complex` and `parent`) is not a missing value: it is the id of no entity.
-- **Infinities.** A float column holding +∞ or −∞ declares, in its class property's `extras`, `FSPM_infinity`:
+- **Infinities.** A float column holding +∞ or −∞ declares, in its class property's `extras`, `ECOBOX_infinity`:
   `{"positive": P, "negative": N}`, with P the largest finite value of its type (1.7976931348623157e308 for
   FLOAT64, 3.4028234663852886e38 for FLOAT32) and N the next value after the most negative one
   (−1.7976931348623155e308, −3.4028232635611926e38). P is stored where the value is +∞ and N where it is −∞. Readers
@@ -199,7 +199,7 @@ These columns have fixed meanings, in the tables where they appear:
 | `label` | ENUM | the entity's label (§6) |
 | `complex` | INT64, `noData` −1 | the id of the entity containing it, in a coarser entity set of the graph (MTG decomposition `/`); usually the nearest coarser one, but e.g. a cell wall may belong to its segment directly |
 | `parent` | INT64, `noData` −1 | the id of its predecessor in the same entity set |
-| `edge_type` | ENUM `FSPM_edge_type` | how it follows its parent: `none` (no parent), `successor` (MTG `<`), `branch` (MTG `+`), `unknown` (it has a parent, but the writer does not know how it follows it) |
+| `edge_type` | ENUM `ECOBOX_edge_type` | how it follows its parent: `none` (no parent), `successor` (MTG `<`), `branch` (MTG `+`), `unknown` (it has a parent, but the writer does not know how it follows it) |
 | `sibling_order` | INT64, optional | the entity's position, from 0, among the entities that share its parent in the writer's tree (its `parent`, else its bearer, else its `complex`), all entity sets together: for platforms that keep the order of children |
 | `level`, `index` | INT64; INT64 vector, one per dimension | an adaptive grid's leaf cell: its refinement level, and its integer index at that level |
 
@@ -237,13 +237,13 @@ Rules on these columns:
   several pairs of entity sets is one relation per pair, named `<kind>`, or `<kind>_<sourceSet>_<targetSet>` when
   there are several (e.g. `bearer_Axis_Internode`); readers find them by the prefix.
 - Each label column or relation column is an `ENUM` of its own, listing the values used. The enum
-  `FSPM_edge_type` is fixed: `none` = 0, `successor` = 1, `branch` = 2, `unknown` = 3.
+  `ECOBOX_edge_type` is fixed: `none` = 0, `successor` = 1, `branch` = 2, `unknown` = 3.
 - A grid's cells MAY omit `id`; their ids are then their row numbers. A regular grid's rows are its cells in C order
   of `shape`, the last axis varying fastest, and its ids, if written, MUST be these row numbers.
 
 ## 5. Variables
 
-Every other column is a variable. It SHOULD be declared in `FSPM_scene.variables[class][column]`. The column's
+Every other column is a variable. It SHOULD be declared in `ECOBOX_scene.variables[class][column]`. The column's
 `description` goes in its class property.
 
 | Field | Content |
@@ -317,10 +317,10 @@ two platforms.
 
 ## 8. Sequences
 
-A sequence is a folder holding one GLB per frame and an index, `scene.fspm.json`, following `index.schema.json`:
+A sequence is a folder holding one GLB per frame and an index, `scene.ecobox.json`, following `index.schema.json`:
 
 ```text
-{"fspmIndex": "0.4", "timeUnit": "d",
+{"ecoboxIndex": "0.4", "timeUnit": "d",
  "frames": [{"time": 0.0, "step": 0, "file": "frame_000000.glb"}, ...],
  "parts": {"<key>": "parts/<key>.glb", ...}}
 ```
@@ -329,7 +329,7 @@ The folder's layout:
 
 | File | Content |
 |---|---|
-| `scene.fspm.json` | the index |
+| `scene.ecobox.json` | the index |
 | `views.json` | the views (§8.1), optional |
 | `frame_*.glb` | the frames (any names the index gives) |
 | `parts/<key>.glb` | the shared parts the frames use (§12.1), one file each |
@@ -349,12 +349,12 @@ The folder's layout:
 
 ### 8.1 Views
 
-A sequence (or a frame) MAY come with a companion `views.json`, next to its `scene.fspm.json` (or its GLB), following
+A sequence (or a frame) MAY come with a companion `views.json`, next to its `scene.ecobox.json` (or its GLB), following
 `views.schema.json`. It says how to look at the frames, not what they hold: readers MAY ignore it, and a sequence is
 valid without it. It is platform-independent; any viewer may apply it.
 
 ```text
-{"encoding3d_views": 1, "active": "default",
+{"ecobox_views": 1, "active": "default",
  "configurations": {"default": {"layers": [
    {"name": "roots", "source": {"data_structure": "plants", "kind": "segments", "entity_set": "SubOrgan"},
     "select": {"entity_set": "SubOrgan", "where": {"label": ["RootSegment"], "length": ">0"}},
@@ -380,19 +380,21 @@ valid without it. It is platform-independent; any viewer may apply it.
 - **Defaults.** `colormap` `"Viridis (matplotlib)"`, `range` `"auto"`, `log` false, `opacity` 1, `visible` true,
   `representation` `"Surface"`, `solid_color` white, a tube's `scale` 1.
 - Every name a layer gives (data structure, mesh, entity sets, columns) SHOULD be in the frames it goes with;
-  the Python reference implementation checks them (`openalea.encoding3d.views.check_views(views, frame)`). In a frame
+  the Python reference implementation checks them (`openalea.ecobox.views.check_views(views, frame)`). In a frame
   that lacks one (e.g. a mesh drawn from a later frame on), a viewer draws the layer empty.
 
 ### 8.2 Archives
 
-A sequence MAY be packed into one file, a **`.fspm.zip`** archive: a ZIP archive (ZIP64 when it needs to be) of the
-folder's layout, its members at the same relative paths (`scene.fspm.json`, `views.json`, the frames, `parts/<key>.glb`).
+A sequence MAY be packed into one file, a **`.ecobox`** archive: a ZIP archive (ZIP64 when it needs to be) of the
+folder's layout, its members at the same relative paths (`scene.ecobox.json`, `views.json`, the frames, `parts/<key>.glb`).
+It is a plain ZIP under its own extension, as `.docx` or `.jar` are: any ZIP tool opens it (`unzip run.ecobox`), and a
+file manager that goes by the extension opens it once renamed `.zip`.
 
 - Each member is an unchanged file of the folder, compressed alone: `stored`, `deflate` or `lzma` (ZIP's methods 0, 8
   and 14), so that a reader reads one frame without the others. Writers SHOULD use deflate, which every ZIP reader
   has; a member holds no other archive.
-- A reader opens an archive as it opens the folder. A file inside one is named `<archive>.fspm.zip/<member>`, e.g.
-  `run.fspm.zip/frame_000003.glb`.
+- A reader opens an archive as it opens the folder. A file inside one is named `<archive>.ecobox/<member>`, e.g.
+  `run.ecobox/frame_000003.glb`.
 - An archive is for sharing and keeping a sequence once written. A sequence being written (a run) is a folder, which
   survives a crash and grows frame by frame; a single GLB holding a sequence is not part of 0.4.
 
@@ -412,19 +414,19 @@ sequence:
 | `missing_values` | integer, text and boolean columns with missing values; a date column; `unknown` edge types and a `sibling_order` column; a `mixed` entity set; a labels map; bearer relations between two pairs of sets |
 | `growing_sequence/` | three frames of a growing root system and their index |
 | `instances/` | a sequence of two frames whose root segments are drawn by sections, instances of two templates: transforms, owners, an instance variable, vectors, a derived field of one term (dense, sparse solved) or two weighted terms with an offset; its parts (`parts/`, their expected values in `expected/<key>.json`), each frame's evaluated field (`frame_*.evaluated.json`), and the last frame with its parts embedded (`embedded.glb`) |
-| `archives/` | the `instances/` sequence packed into `.fspm.zip` archives: stored, deflate, lzma, and stored with every size and offset in ZIP64 records |
+| `archives/` | the `instances/` sequence packed into `.ecobox` archives: stored, deflate, lzma, and stored with every size and offset in ZIP64 records |
 
 An implementation conforms to 0.4 when two things hold:
 
 - **Reading:** what it reads from every conformance GLB equals the expected JSON. Floats are compared exactly; NaN and
   missing values are null in the JSON, +∞ and −∞ the strings `"Infinity"` and `"-Infinity"`; positions are the
   FLOAT32 values.
-- **Writing:** what it writes passes `encoding3d validate` with no error, and Khronos' glTF-Validator with no error.
+- **Writing:** what it writes passes `ecobox validate` with no error, and Khronos' glTF-Validator with no error.
 
 An implementation reading instances (§12) conforms when it reads `instances/` as expected, each part as its
 `expected/<key>.json`, and evaluates each frame's derived fields to its `frame_*.evaluated.json` within a relative
 1e-12 (a solved operator's values depend on the solver's rounding); reading archives (§8.2), when it reads each frame
-of every archive of `archives/` as the folder's. `conformance/README.md` gives the dumps `encoding3d compare-all`
+of every archive of `archives/` as the folder's. `conformance/README.md` gives the dumps `ecobox compare-all`
 compares. A codec that reads 0.3 only skips `instances/` and `archives/`, as it skips `coupling/`.
 
 A codec's participant (§11) conforms when it runs every **coupling session** of `conformance/coupling/` as expected,
@@ -433,7 +435,7 @@ coordinator replays), the subject's declaration and the updates it sends (`subje
 (`expected/turn_<step>.json`: what the subject reads from each turn; `expected/record/frame_<step>.json`: the
 session's record). The participant under test is a program run as `COMMAND SESSION OUT`: it joins with the
 declaration, writes what it reads from each turn to `OUT/turn_<step>.json` (in the expected values' layout), and sends
-`subject/update_<step>.glb` as its codec reads and writes it again. `encoding3d couple-conformance conformance/coupling
+`subject/update_<step>.glb` as its codec reads and writes it again. `ecobox couple-conformance conformance/coupling
 --participant COMMAND` runs and compares them all.
 
 | Session | Covers |
@@ -448,7 +450,7 @@ the glTF root's other extensions and `extras`, when they hold no buffer views.
 
 ## 11. Coupling
 
-Platforms couple their models through encoding3d in a **session**: each **participant** is a platform's model running
+Platforms couple their models through EcoBox in a **session**: each **participant** is a platform's model running
 in its own process, or a recorded sequence (§11.6), and a **coordinator** runs the session. The coordinator holds the
 session's shared structure (the entities of every data structure and the values each participant provides), applies
 the links between them and sends each participant its inputs. A participant only declares itself, then answers each
@@ -457,7 +459,7 @@ when the session starts.
 
 ### 11.1 Partial frames
 
-Turns and updates are **partial frames**: frames whose `FSPM_scene` has an `update` object.
+Turns and updates are **partial frames**: frames whose `ECOBOX_scene` has an `update` object.
 
 - `update.participant` is the sender's name, or `"coordinator"`.
 - `update.removed` lists, per data structure and entity set, a property table of one `id` column: the entities
@@ -584,7 +586,7 @@ Both transports carry the same messages.
     coordinator, from the start. Kept, the folder is the session's log; a session needs a new folder. The usual log of
     a session is its record, a sequence of full frames (§8) the coordinator writes when asked.
 - **Launching.** A participant launched by the coordinator finds the endpoint in the environment variable
-  `ENCODING3D_ENDPOINT` and its name in `ENCODING3D_PARTICIPANT`.
+  `ECOBOX_ENDPOINT` and its name in `ECOBOX_PARTICIPANT`.
 - **Replay.** A recorded sequence (§8) may be a participant, so a platform's log feeds another platform's inputs without
   the first one running.
   - It owns its entity sets, and provides their variables.
@@ -605,7 +607,7 @@ for derived fields, a declared linear recovery, writes them the same way.
 
 ### 12.1 Shared parts
 
-- **A part is a GLB file** following every rule of §2, whose `FSPM_scene` has a `part` object; its `frame` is
+- **A part is a GLB file** following every rule of §2, whose `ECOBOX_scene` has a `part` object; its `frame` is
   `{"time": 0, "timeUnit": "d", "step": 0}` and it has no `writer`. Its kind is `template` or `operator`:
   - a **template** holds one data structure, `template` (kind `table`, or `graph` with ranks): its entity sets (the
     template's own entities, e.g. a section's cells, with ids of their own and their constant variables) and its
@@ -625,7 +627,7 @@ for derived fields, a declared linear recovery, writes them the same way.
   computes it from the bytes it writes, so the same part always has the same key and is written once; a reader MAY
   check it, the validator does.
 - **Where a part is.** A frame refers to a part by its key only. A reader looks for it, in this order:
-  1. in the frame: `FSPM_scene.parts` maps a key to a buffer view of the frame holding the part's bytes (a
+  1. in the frame: `ECOBOX_scene.parts` maps a key to a buffer view of the frame holding the part's bytes (a
      self-contained frame);
   2. at `parts/<key>.glb` in the frame's folder (a sequence's folder, an archive, or the folder of a frame written
      alone).
@@ -703,9 +705,9 @@ All additions; a 0.3 file is a valid 0.4 file.
 
 - §12: instance sets (`instanceSets`: a template, a transform, an owner and variables per instance; vectors), linear
   derived fields (Σ_k w_k · (A_k · v + b_k), operators dense, sparse, or a sparse system solved when evaluated), shared
-  parts (templates and operators as GLB files of their own, `FSPM_scene.part`, keyed by the SHA-256 of their bytes,
+  parts (templates and operators as GLB files of their own, `ECOBOX_scene.part`, keyed by the SHA-256 of their bytes,
   embedded in a frame or at `parts/<key>.glb`); the conformance case `instances/`.
-- §8: the folder's layout, the index's `parts`; §8.2: a sequence packed into a `.fspm.zip` archive.
+- §8: the folder's layout, the index's `parts`; §8.2: a sequence packed into a `.ecobox` archive.
 - §8.1: views' `instances` layers.
 
 ## Changes from 0.2
@@ -715,7 +717,7 @@ All additions; a 0.2 file is a valid 0.3 file.
 - §8.1: views, an optional companion of a sequence (`views.json`, `spec/schema/views.schema.json`): configurations of
   layers, each a selection of a mesh's, segments' or grid's entities and how they are drawn.
 
-- §11: coupling sessions: partial frames (`FSPM_scene.update`), the messages (`spec/schema/coupling.schema.json`),
+- §11: coupling sessions: partial frames (`ECOBOX_scene.update`), the messages (`spec/schema/coupling.schema.json`),
   declarations and rights, links (units, factors, changes of scale, mappings between data structures), stages, the
   shared structure, two transports, replay; conformance sessions (§9).
 

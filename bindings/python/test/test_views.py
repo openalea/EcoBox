@@ -1,4 +1,4 @@
-"""Frame views (openalea.encoding3d.views, specification §8.1): the schema, the names checked against a frame, the
+"""Frame views (openalea.ecobox.views, specification §8.1): the schema, the names checked against a frame, the
 selection, and the display options ParaView's plugin draws as blocks and saves back."""
 import copy
 
@@ -7,11 +7,11 @@ import pytest
 
 import generate
 
-from openalea.encoding3d import views
+from openalea.ecobox import views
 
 
 def roots_views() -> dict:
-    return {"encoding3d_views": 1, "active": "default", "configurations": {
+    return {"ecobox_views": 1, "active": "default", "configurations": {
         "default": {"layers": [
             {"name": "first order", "source": {"data_structure": "root_system", "kind": "mesh", "mesh": "roots"},
              "select": {"entity_set": "Axis", "where": {"branching_order": [1]}},
@@ -64,7 +64,7 @@ def test_a_grid_and_segment_ends_are_needed():
     frame = generate.soil_and_roots()
     layer = {"name": "axes", "source": {"data_structure": "root_system", "kind": "segments", "entity_set": "Axis"}}
     grid = {"name": "soil", "source": {"data_structure": "root_system", "kind": "grid"}}
-    report = views.check_views({"encoding3d_views": 1, "configurations": {"c": {"layers": [layer, grid]}}}, frame)
+    report = views.check_views({"ecobox_views": 1, "configurations": {"c": {"layers": [layer, grid]}}}, frame)
     assert len(report.errors) == 2 and "no segment ends" in report.errors[0].message
     assert "has no grid" in report.errors[1].message
 
@@ -97,7 +97,7 @@ def test_configurations_and_their_defaults(tmp_path):
     frame_path = str(tmp_path / "frame_000000.glb")
     assert views.views_path(frame_path) == path and views.views_path(frame_path, "other.json") is None
     with pytest.raises(ValueError, match="views"):
-        views.write_views(path, {"encoding3d_views": 2, "configurations": {}})
+        views.write_views(path, {"ecobox_views": 2, "configurations": {}})
 
 
 def test_display_settings_and_back():
@@ -239,4 +239,4 @@ def test_views_are_checked_without_jsonschema(monkeypatch):
     broken = copy.deepcopy(roots_views())
     del broken["configurations"]["plain"]["layers"][0]["source"]["mesh"]
     assert "names its mesh" in str(views.check_views(broken))
-    assert not views.check_views({"encoding3d_views": 2, "configurations": {}}).ok
+    assert not views.check_views({"ecobox_views": 2, "configurations": {}}).ok

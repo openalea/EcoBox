@@ -1,20 +1,20 @@
 #!/bin/bash
-# GroIMP's encoding3d plugin in GroIMP itself, headless: install it (and GroIMP's glTF plugin, which meshes the shapes)
-# into a GroIMP 3.0 install, grow one of GroIMP's examples, export its 3D view as an encoding3d frame, and check the file:
-# valid encoding3d (encoding3d validate), every triangle with its node. Then GroIMP's log: the example grown again, a frame
-# exported after each of four runs, with their index (OUT/log/scene.fspm.json), which a coupling session replays
-# (bindings/python/test/test_coupling.py, ENCODING3D_GROIMP_LOG).
+# GroIMP's EcoBox plugin in GroIMP itself, headless: install it (and GroIMP's glTF plugin, which meshes the shapes)
+# into a GroIMP 3.0 install, grow one of GroIMP's examples, export its 3D view as an EcoBox frame, and check the file:
+# valid EcoBox (ecobox validate), every triangle with its node. Then GroIMP's log: the example grown again, a frame
+# exported after each of four runs, with their index (OUT/log/scene.ecobox.json), which a coupling session replays
+# (bindings/python/test/test_coupling.py, ECOBOX_GROIMP_LOG).
 #
-#   run_in_groimp.sh GROIMP GLTF_PLUGIN ENCODING3D_PLUGIN OUT
+#   run_in_groimp.sh GROIMP GLTF_PLUGIN ECOBOX_PLUGIN OUT
 #     GROIMP          a GroIMP 3.0 install (the folder holding core.jar and plugins/)
 #     GLTF_PLUGIN     GroIMP's glTF plugin's folder (plugin.xml, gltf.jar, ext/)
-#     ENCODING3D_PLUGIN   this plugin's folder (target/plugin/encoding3d)
+#     ECOBOX_PLUGIN   this plugin's folder (target/plugin/ecobox)
 #     OUT             where the frame is written
 set -euo pipefail
-groimp=$(realpath "$1"); gltf=$(realpath "$2"); encoding3d=$(realpath "$3"); out=$(realpath -m "$4")
-mkdir -p "$out" "$groimp/plugins/gltf" "$groimp/plugins/encoding3d" "$out/home"
+groimp=$(realpath "$1"); gltf=$(realpath "$2"); ecobox=$(realpath "$3"); out=$(realpath -m "$4")
+mkdir -p "$out" "$groimp/plugins/gltf" "$groimp/plugins/ecobox" "$out/home"
 cp -r "$gltf/." "$groimp/plugins/gltf/"
-cp -r "$encoding3d/." "$groimp/plugins/encoding3d/"
+cp -r "$ecobox/." "$groimp/plugins/ecobox/"
 frame="$out/rapeseed.glb"
 rm -f "$frame"
 cd "$groimp"
@@ -22,12 +22,12 @@ cd "$groimp"
 (printf '$loadExample simpleRapeseed\nrun\nrun\nrun\nexport3d %s\n' "$frame"; sleep 30; printf 'listFunctions\n') |
   java -Xmx1g -Djava.util.prefs.userRoot="$out/home" -jar core.jar -a cli > "$out/groimp.log" 2>&1
 test -s "$frame" || { echo "no frame written"; tail -40 "$out/groimp.log"; exit 1; }
-encoding3d validate "$frame"
+ecobox validate "$frame"
 python - "$frame" <<'PYTHON'
 import sys
 import numpy as np
-from openalea import encoding3d
-plants = encoding3d.read(sys.argv[1]).data_structure("plants")
+from openalea import ecobox
+plants = ecobox.read(sys.argv[1]).data_structure("plants")
 mesh = plants.meshes[0]
 rows = mesh.feature_rows[plants.entity_sets[-1].name]
 assert len(mesh.positions) > 0 and (rows >= 0).all(), "every vertex carries its node"
@@ -45,7 +45,7 @@ mkdir -p "$log"
 python - "$log" <<'PYTHON'
 import os
 import sys
-from openalea.encoding3d import read, write, write_index
+from openalea.ecobox import read, write, write_index
 folder = sys.argv[1]
 files = sorted(name for name in os.listdir(folder) if name.endswith(".glb"))
 assert len(files) == 4, f"four frames expected, {files}"
@@ -53,8 +53,8 @@ for step, name in enumerate(files):        # GroIMP has no simulation clock: the
     frame = read(os.path.join(folder, name))
     frame.time, frame.step = float(step), step
     write(os.path.join(folder, name), frame)
-write_index(os.path.join(folder, "scene.fspm.json"),
+write_index(os.path.join(folder, "scene.ecobox.json"),
             [{"time": float(step), "step": step, "file": name} for step, name in enumerate(files)], time_unit="d")
 print(f"GroIMP's log: {len(files)} frames in {folder}")
 PYTHON
-encoding3d validate "$log/scene.fspm.json"
+ecobox validate "$log/scene.ecobox.json"
