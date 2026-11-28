@@ -10,7 +10,7 @@
 [![Python Version](https://img.shields.io/badge/python-3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/downloads/)
 [![Downloads](https://anaconda.org/openalea3/openalea.ecobox/badges/downloads.svg)](https://anaconda.org/openalea3/openalea.ecobox)
 
-[![DOI](https://zenodo.org/badge/1438519156.svg)](https://zenodo.org/badge/latestdoi/1438519156)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24155974.svg)](https://doi.org/10.5281/zenodo.24155974)
 
 EcoBox is an exchange format for whole functional-structural plant model (FSPM) scenes, based on glTF 2.0, across platforms and languages
 (openalea.metafspm, CPlantBox, GroIMP, VirtualPlantLab). It holds:
