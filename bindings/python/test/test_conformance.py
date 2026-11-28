@@ -6,17 +6,17 @@ import pytest
 
 import generate
 from conftest import CONFORMANCE
-from openalea.encoding3d import from_bytes
-from openalea.encoding3d.compare import RELATIVE_TOLERANCE, compare
-from openalea.encoding3d.dump import frame_to_dict
-from openalea.encoding3d.validate import validate_file
+from openalea.ecobox import from_bytes
+from openalea.ecobox.compare import RELATIVE_TOLERANCE, compare
+from openalea.ecobox.dump import frame_to_dict
+from openalea.ecobox.validate import validate_file
 
 FILES = generate.files()
 
 
 @pytest.mark.parametrize("relative", sorted(FILES))
 def test_committed_files_are_generated(relative):
-    if relative.endswith(".fspm.zip"):                  # an archive: the same members, methods and bytes once read
+    if relative.endswith(".ecobox"):                  # an archive: the same members, methods and bytes once read
         assert generate.same_archive(os.path.join(CONFORMANCE, relative), FILES[relative]), \
             f"{relative}: run python conformance/generate.py"
         return
@@ -40,7 +40,7 @@ def test_expected_values(relative):
 
 
 @pytest.mark.parametrize("relative", sorted(name for name in FILES
-                                             if name.endswith((".glb", "scene.fspm.json", ".fspm.zip"))))
+                                             if name.endswith((".glb", "scene.ecobox.json", ".ecobox"))))
 def test_valid(relative):
     report = validate_file(os.path.join(CONFORMANCE, relative))
     assert report.ok and not report.warnings, str(report)

@@ -1,9 +1,9 @@
 # Coupling platforms
 
-encoding3d also runs models of several platforms together, one time step after the other. This is a **session**:
+EcoBox also runs models of several platforms together, one time step after the other. This is a **session**:
 
 - each platform's model is a **participant**, running in its own process and its own language;
-- a **coordinator** (encoding3d's, in Python) starts them, passes each one the values it needs from the others, and
+- a **coordinator** (EcoBox's, in Python) starts them, passes each one the values it needs from the others, and
   keeps the plant they share.
 
 Two platforms can work on the same plant: one grows the organs, another splits them into segments and computes a
@@ -39,11 +39,11 @@ segments and tells their refiner.
 
 ## A session in Python
 
-A participant needs the encoding3d codec, and nothing else of the other platforms:
+A participant needs the EcoBox codec, and nothing else of the other platforms:
 
 ```python
-from openalea import encoding3d
-from openalea.encoding3d.coupling import Declaration, EntitySetSpec, Participant, VariableSpec
+from openalea import ecobox
+from openalea.ecobox.coupling import Declaration, EntitySetSpec, Participant, VariableSpec
 
 declaration = Declaration("function", entity_sets=[EntitySetSpec("plant", "Organ"),
                                                    EntitySetSpec("plant", "SubOrgan", rights="refines")],
@@ -62,10 +62,10 @@ entities and outputs (only those: the coordinator keeps the rest). The entities 
 
 ## A session in Julia, C++ or Java
 
-The same participant in Julia (encoding3d.jl; ZeroMQ needs `using ZMQ`):
+The same participant in Julia (ecobox.jl; ZeroMQ needs `using ZMQ`):
 
 ```julia
-using encoding3d, ZMQ
+using ecobox, ZMQ
 
 participant = Participant(Declaration("function"; entity_sets = [...], variables = [...]))
 for turn in turns(participant)
@@ -75,11 +75,11 @@ for turn in turns(participant)
 end
 ```
 
-In C++ (`encoding3d/coupling.hpp`; ZeroMQ when built with libzmq) and Java (`org.openalea.encoding3d.coupling`; ZeroMQ with
+In C++ (`ecobox/coupling.hpp`; ZeroMQ when built with libzmq) and Java (`org.openalea.ecobox.coupling`; ZeroMQ with
 JeroMQ on the class path), the declaration is its JSON:
 
 ```cpp
-encoding3d::coupling::Participant participant(declaration);         // a JSON declaration (nlohmann)
+ecobox::coupling::Participant participant(declaration);         // a JSON declaration (nlohmann)
 while (auto turn = participant.next_turn()) {
     // the model, on turn->frame
     participant.send_update(frame);
@@ -100,7 +100,7 @@ try (Participant participant = new Participant(declaration, null, null, null)) {
 The coordinator starts each participant's command, and waits for the ones started otherwise (`--expect`):
 
 ```bash
-encoding3d couple --steps 30 --interval 1 --time-unit d \
+ecobox couple --steps 30 --interval 1 --time-unit d \
     --participant growth="julia --project=vpl growth.jl" \
     --participant function="python function.py" \
     --links links.json --record run/
@@ -109,7 +109,7 @@ encoding3d couple --steps 30 --interval 1 --time-unit d \
 - `--links`: a JSON list of links, e.g.
   `[{"receiver": "growth", "variable": "supply", "provider": "function", "source": "sugar"}]`.
 - `--record`: the whole session written as an ordinary sequence of frames, to read in ParaView or to replay.
-- `--replay name=run/scene.fspm.json`: a recorded run takes part as a participant, without its platform running.
+- `--replay name=run/scene.ecobox.json`: a recorded run takes part as a participant, without its platform running.
   A platform's routine log can thus feed another platform's model. CPlantBox's and GroIMP's logs are tested this way.
 - `--endpoint files:folder`: the participants exchange files in a folder instead of ZeroMQ messages. It is slower,
   but needs nothing but a file system. Each message is deleted once read; `--keep-messages` keeps them all, as the
@@ -118,7 +118,7 @@ encoding3d couple --steps 30 --interval 1 --time-unit d \
 - `--stages "growth;function"`: who runs first in each step (by default, the participants creating entities, then
   the others). Each step, a stage sees what the previous stages did in that step.
 
-In Python, `openalea.encoding3d.coupling.Coordinator` does the same from a script.
+In Python, `openalea.ecobox.coupling.Coordinator` does the same from a script.
 
 ## In metafspm
 
@@ -146,7 +146,7 @@ work on the shared structure, in Python.
 ## Checking a participant
 
 `conformance/coupling/` holds conformance sessions: a peer the coordinator replays, and what the participant under
-test must read and send. `encoding3d couple-conformance conformance/coupling --participant COMMAND` runs them over both
+test must read and send. `ecobox couple-conformance conformance/coupling --participant COMMAND` runs them over both
 transports; each codec's CI runs its own participant (Python, Julia, C++, Java) this way.
 
 ## How it behaves

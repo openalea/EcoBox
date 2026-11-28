@@ -6,9 +6,9 @@ import os
 
 import pytest
 
-from openalea import encoding3d
-from openalea.encoding3d.dump import frame_to_dict
-from openalea.encoding3d.model import LazyColumns
+from openalea import ecobox
+from openalea.ecobox.dump import frame_to_dict
+from openalea.ecobox.model import LazyColumns
 
 from conftest import CONFORMANCE
 
@@ -18,13 +18,13 @@ FILES = sorted(os.path.join(folder, name) for folder, _, names in os.walk(CONFOR
 
 @pytest.mark.parametrize("path", FILES, ids=[os.path.relpath(path, CONFORMANCE) for path in FILES])
 def test_read_lazily_the_same(path):
-    with encoding3d.read(path, lazy=True) as frame:
-        assert frame_to_dict(frame) == frame_to_dict(encoding3d.read(path))
-        assert encoding3d.to_bytes(frame) == encoding3d.to_bytes(encoding3d.read(path))     # written back the same
+    with ecobox.read(path, lazy=True) as frame:
+        assert frame_to_dict(frame) == frame_to_dict(ecobox.read(path))
+        assert ecobox.to_bytes(frame) == ecobox.to_bytes(ecobox.read(path))     # written back the same
 
 
 def test_only_what_is_read_is_decoded():
-    frame = encoding3d.read(os.path.join(CONFORMANCE, "root_system.glb"), lazy=True)
+    frame = ecobox.read(os.path.join(CONFORMANCE, "root_system.glb"), lazy=True)
     segments = frame.data_structure("root_system").entity_set("SubOrgan")
     assert isinstance(segments.columns, LazyColumns)
     assert segments.count == 10 and "length" in segments.columns and segments.columns.decoded() == []
@@ -41,10 +41,10 @@ def test_only_what_is_read_is_decoded():
 
 
 def test_a_lazy_column_set_and_deleted():
-    frame = encoding3d.read(os.path.join(CONFORMANCE, "root_system.glb"), lazy=True)
+    frame = ecobox.read(os.path.join(CONFORMANCE, "root_system.glb"), lazy=True)
     segments = frame.data_structure("root_system").entity_set("SubOrgan")
     segments.columns["doubled"] = 2 * segments.columns["length"]
     del segments.columns["radius"]
-    again = encoding3d.from_bytes(encoding3d.to_bytes(frame)).data_structure("root_system").entity_set("SubOrgan")
+    again = ecobox.from_bytes(ecobox.to_bytes(frame)).data_structure("root_system").entity_set("SubOrgan")
     assert "radius" not in again.columns and (again.columns["doubled"] == 2 * again.columns["length"]).all()
     frame.close()

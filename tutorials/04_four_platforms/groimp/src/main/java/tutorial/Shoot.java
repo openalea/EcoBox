@@ -5,14 +5,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.openalea.encoding3d.Column;
-import org.openalea.encoding3d.DataStructure;
-import org.openalea.encoding3d.EntitySet;
-import org.openalea.encoding3d.Frame;
-import org.openalea.encoding3d.Variable;
-import org.openalea.encoding3d.coupling.Participant;
-import org.openalea.encoding3d.coupling.Turn;
-import org.openalea.encoding3d.groimp.GroImp;
+import org.openalea.ecobox.Column;
+import org.openalea.ecobox.DataStructure;
+import org.openalea.ecobox.EntitySet;
+import org.openalea.ecobox.Frame;
+import org.openalea.ecobox.Variable;
+import org.openalea.ecobox.coupling.Participant;
+import org.openalea.ecobox.coupling.Turn;
+import org.openalea.ecobox.groimp.GroImp;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;

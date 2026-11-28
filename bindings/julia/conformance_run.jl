@@ -3,12 +3,12 @@
 # The instances (0.4, conformance/README.md): each frame's derived fields evaluated too (OUT/dumps/instances/
 # x.evaluated.json), each part dumped (OUT/dumps/instances/parts/<key>.json), each frame of each archive dumped and
 # evaluated (OUT/dumps/archives/<name>/frame_n.json); the instances written again with their parts encoded by this
-# codec, as a sequence with its index (OUT/written/instances), and packed (OUT/written/archives/instances.fspm.zip).
+# codec, as a sequence with its index (OUT/written/instances), and packed (OUT/written/archives/instances.ecobox).
 # Then .github/actions/conformance compares the dumps with the expected values and validates the written files.
 #
-#     julia --project=bindings/julia/encoding3d bindings/julia/conformance_run.jl CONFORMANCE OUT
+#     julia --project=bindings/julia/ecobox bindings/julia/conformance_run.jl CONFORMANCE OUT
 
-using encoding3d
+using ecobox
 using JSON
 
 function dump_json(path::AbstractString, value)
@@ -65,14 +65,14 @@ function main(conformance::AbstractString, out::AbstractString)
             end
         end
     end
-    index = joinpath(conformance, "growing_sequence", "scene.fspm.json")
-    isfile(index) && cp(index, joinpath(out, "written", "growing_sequence", "scene.fspm.json"); force = true)
+    index = joinpath(conformance, "growing_sequence", "scene.ecobox.json")
+    isfile(index) && cp(index, joinpath(out, "written", "growing_sequence", "scene.ecobox.json"); force = true)
     archives = joinpath(conformance, "archives")
     for name in (isdir(archives) ? sort(readdir(archives)) : String[])
         endswith(name, ARCHIVE_SUFFIX) || continue
         stem = name[1:end-length(ARCHIVE_SUFFIX)]
         for entry in read_index(joinpath(archives, name))["frames"]
-            frame = read_frame(entry["path"])                   # x.fspm.zip/frame_n.glb
+            frame = read_frame(entry["path"])                   # x.ecobox/frame_n.glb
             base = joinpath(out, "dumps", "archives", stem, entry["file"][1:end-length(".glb")])
             mkpath(dirname(base))
             write_dump(base * ".json", frame)
@@ -81,7 +81,7 @@ function main(conformance::AbstractString, out::AbstractString)
     end
     if !isempty(instances_frames)                               # the instances again as a sequence, then packed
         folder = joinpath(out, "written", "instances")
-        write_index(joinpath(folder, "scene.fspm.json"), sort(instances_frames; by = entry -> entry.time);
+        write_index(joinpath(folder, "scene.ecobox.json"), sort(instances_frames; by = entry -> entry.time);
                     time_unit = "d", parts = collect(instances_parts))
         mkpath(joinpath(out, "written", "archives"))
         pack_archive(folder, joinpath(out, "written", "archives", "instances" * ARCHIVE_SUFFIX))

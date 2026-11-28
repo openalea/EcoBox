@@ -1,12 +1,12 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://github.com/openalea/encoding3d/schema/0.4/index.schema.json",
- "title": "encoding3d sequence index",
- "description": "scene.fspm.json: the frames of a sequence, one GLB file each, in time order, and the shared parts they use (encoding3d 0.4).",
+ "$id": "https://github.com/openalea/ecobox/schema/0.4/index.schema.json",
+ "title": "EcoBox sequence index",
+ "description": "scene.ecobox.json: the frames of a sequence, one GLB file each, in time order, and the shared parts they use (EcoBox 0.4).",
  "type": "object",
- "required": ["fspmIndex", "timeUnit", "frames"],
+ "required": ["ecoboxIndex", "timeUnit", "frames"],
  "properties": {
-  "fspmIndex": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+  "ecoboxIndex": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
   "timeUnit": {"type": "string", "minLength": 1},
   "frames": {"type": "array", "items": {
    "type": "object", "required": ["time", "step", "file"],

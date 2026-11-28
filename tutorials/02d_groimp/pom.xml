@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tutorial 2d: GroIMP's graphs written and read as encoding3d. Needs encoding3d's Java codec and GroIMP's adapter
+<!-- Tutorial 2d: GroIMP's graphs written and read as EcoBox. Needs EcoBox's Java codec and GroIMP's adapter
      installed in Maven's local repository (README.md), and GroIMP's Graph module from GroIMP's package registry:
 
        mvn -q compile exec:java
@@ -8,7 +8,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.openalea.tutorials</groupId>
-  <artifactId>encoding3d-tutorial-groimp</artifactId>
+  <artifactId>ecobox-tutorial-groimp</artifactId>
   <version>0.1.0</version>
 
   <properties>
@@ -26,7 +26,7 @@
   <dependencies>
     <dependency>
       <groupId>org.openalea</groupId>
-      <artifactId>encoding3d-groimp</artifactId>
+      <artifactId>ecobox-groimp</artifactId>
       <version>0.1.0</version>
     </dependency>
     <dependency>

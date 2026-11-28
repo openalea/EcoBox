@@ -1,6 +1,6 @@
 // Shared parts (specification §12.1): their content key (SHA-256, FIPS 180-4), where a frame finds them (embedded,
 // else parts/<key>.glb next to it), and derived fields evaluated from them (§12.3).
-#include "encoding3d/encoding3d.hpp"
+#include "ecobox/ecobox.hpp"
 
 #include <array>
 #include <cmath>
@@ -8,7 +8,7 @@
 #include <limits>
 #include <map>
 
-namespace encoding3d {
+namespace ecobox {
 
 namespace {
 
@@ -245,4 +245,4 @@ std::vector<std::vector<double>> evaluate(const Frame &frame, const std::string 
     return out;
 }
 
-} // namespace encoding3d
+} // namespace ecobox

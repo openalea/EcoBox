@@ -141,7 +141,7 @@
      "rank": null
     }
    ],
-   "platform": "encoding3d",
+   "platform": "ecobox",
    "model": "toy adaptive soil",
    "grid": {
     "kind": "adaptive",

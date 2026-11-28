@@ -1,10 +1,10 @@
 # Tutorial 2c: CPlantBox
 
-**What you learn:** how a CPlantBox plant (shoot and roots) is written as encoding3d frames while it grows, with its
+**What you learn:** how a CPlantBox plant (shoot and roots) is written as ecobox frames while it grows, with its
 geometry, a soil grid and which soil cell each root segment is in; and how a frame, CPlantBox's or another
 platform's, becomes a CPlantBox root system again.
 
-**What you need** (not encoding3d's requirements): a C++17 compiler, CMake, and CPlantBox built as a library. The
+**What you need** (not EcoBox's requirements): a C++17 compiler, CMake, and CPlantBox built as a library. The
 adapter it uses (`bindings/cpp/cplantbox/`) is a proposal for CPlantBox, kept in this repository until CPlantBox
 adopts it. Build CPlantBox once (the commit the adapter was last tested with):
 
@@ -17,7 +17,7 @@ cmake --build CPlantBox-build --target CPlantBox -j 4
 ```
 
 **How to run it:** `CPLANTBOX=/path/to/CPlantBox CPLANTBOX_LIBRARY=/path/to/CPlantBox-build/src/libCPlantBox.a ./run.sh`.
-It builds the program (`cplantbox_tutorial.cpp`, with encoding3d's C++ codec from this repository), runs it, and
+It builds the program (`cplantbox_tutorial.cpp`, with EcoBox's C++ codec from this repository), runs it, and
 writes its files in `outputs/`. The program is in four parts:
 
 1. **A plant.** CPlantBox's `fspm2023` parameters (a shoot and its roots), grown one day at a time.
@@ -29,7 +29,7 @@ writes its files in `outputs/`. The program is in four parts:
 4. **Another platform's frame.** The conformance root system (written by another platform, at three scales) becomes a
    CPlantBox root system too: the adapter reads frames by what they hold, not by who wrote them.
 
-Open `outputs/frames/scene.fspm.json` in ParaView with encoding3d's plugin (tutorial 1): the shoot's mesh, the roots
+Open `outputs/frames/scene.ecobox.json` in ParaView with EcoBox's plugin (tutorial 1): the shoot's mesh, the roots
 as tubes, the soil cells.
 
 Try it yourself: write CPlantBox's own `age` of each segment in a `views.json` colouring, or grow the plant for 30

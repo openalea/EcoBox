@@ -1,6 +1,6 @@
-"""The ParaView reader's conversion (paraview/plugin_encoding3d.py), with VTK alone: meshes with every entity set's
+"""The ParaView reader's conversion (paraview/plugin_ecobox.py), with VTK alone: meshes with every entity set's
 variables as cell data, segments as lines (a views layer's as tubes), grids in VTK's cell order, sequences as time
-steps. Run inside ParaView too when ENCODING3D_PVPYTHON gives a pvpython."""
+steps. Run inside ParaView too when ECOBOX_PVPYTHON gives a pvpython."""
 import importlib.util
 import os
 import subprocess
@@ -14,8 +14,8 @@ from conftest import CONFORMANCE, ROOT
 pytest.importorskip("vtkmodules")
 from vtkmodules.util.numpy_support import vtk_to_numpy  # noqa: E402
 
-PLUGIN = os.path.join(ROOT, "paraview", "plugin_encoding3d.py")
-_specification = importlib.util.spec_from_file_location("plugin_encoding3d", PLUGIN)
+PLUGIN = os.path.join(ROOT, "paraview", "plugin_ecobox.py")
+_specification = importlib.util.spec_from_file_location("plugin_ecobox", PLUGIN)
 reader = importlib.util.module_from_spec(_specification)
 _specification.loader.exec_module(reader)
 
@@ -101,7 +101,7 @@ def test_an_adaptive_grid_as_hexahedra():
 
 
 def test_a_sequence_is_time_steps():
-    source = reader.Source(os.path.join(CONFORMANCE, "growing_sequence", "scene.fspm.json"))
+    source = reader.Source(os.path.join(CONFORMANCE, "growing_sequence", "scene.ecobox.json"))
     assert source.times == [0., 1., 2.]
     assert source.frame_at(1.5).time == 1. and source.frame_at(None).time == 0. and source.frame_at(9.).time == 2.
     # the reader's Time Unit: the times ParaView shows, converted from the files' (days here), the files unchanged
@@ -111,13 +111,13 @@ def test_a_sequence_is_time_steps():
 
 
 def test_inside_paraview():
-    pvpython = os.environ.get("ENCODING3D_PVPYTHON")
+    pvpython = os.environ.get("ECOBOX_PVPYTHON")
     if not pvpython:
-        pytest.skip("ENCODING3D_PVPYTHON (a pvpython) not given")
+        pytest.skip("ECOBOX_PVPYTHON (a pvpython) not given")
     script = os.path.join(ROOT, "paraview", "check_in_paraview.py")
     result = subprocess.run([pvpython, script, CONFORMANCE], capture_output=True, text=True, timeout=600)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "encoding3d reader: ok" in result.stdout
+    assert "EcoBox reader: ok" in result.stdout
 
 
 def test_missing_values_are_nan_and_code_minus_one():
@@ -140,7 +140,7 @@ def layers_of(frame, views, configuration=None) -> dict:
 
 
 def views_module():
-    from openalea.encoding3d import views
+    from openalea.ecobox import views
     return views
 
 
@@ -181,7 +181,7 @@ def test_grid_layers_hide_the_cells_not_selected():
     layer = {"name": "wet", "source": {"data_structure": "soil", "kind": "grid"},
              "select": {"entity_set": "Voxel", "where": {"soil_water_potential": ">=-15000"}},
              "color_by": {"entity_set": "Voxel", "variable": "soil_water_potential"}, "opacity": 0.3}
-    image = layers_of(frame, {"encoding3d_views": 1, "configurations": {"soil": {"layers": [layer]}}})["wet"]
+    image = layers_of(frame, {"ecobox_views": 1, "configurations": {"soil": {"layers": [layer]}}})["wet"]
     ghosts = vtk_to_numpy(image.GetCellData().GetArray("vtkGhostType"))
     voxels = frame.data_structures[1].entity_set("Voxel")
     order = np.arange(12).reshape((2, 2, 3)).ravel(order="F")
@@ -191,27 +191,27 @@ def test_grid_layers_hide_the_cells_not_selected():
     adaptive = generate.adaptive_soil()
     layer = {"name": "fine", "source": {"data_structure": "soil", "kind": "grid"},
              "select": {"entity_set": "Cell", "where": {"level": ">0"}}}
-    cells = layers_of(adaptive, {"encoding3d_views": 1, "configurations": {"soil": {"layers": [layer]}}})["fine"]
+    cells = layers_of(adaptive, {"ecobox_views": 1, "configurations": {"soil": {"layers": [layer]}}})["fine"]
     assert cells.GetNumberOfCells() == (adaptive.data_structures[0].entity_set("Cell").columns["level"] > 0).sum()
 
 
 def test_views_from_a_file_and_wrong_names(tmp_path):
-    from openalea.encoding3d import views
+    from openalea.ecobox import views
     from test_views import roots_views
     path = str(tmp_path / "views.json")
     views.write_views(path, roots_views())
     assert list(layers_of(generate.root_system(), path)) == ["first order", "roots"]
     empty = layers_of(generate.wheat_shoot(), path)                       # names the frame lacks: empty blocks
     assert list(empty) == ["first order", "roots"] and all(block.GetNumberOfCells() == 0 for block in empty.values())
-    with pytest.raises(ValueError, match="encoding3d_views"):
-        reader.frame_to_vtk(generate.root_system(), views={"encoding3d_views": 2, "configurations": {}})
+    with pytest.raises(ValueError, match="ecobox_views"):
+        reader.frame_to_vtk(generate.root_system(), views={"ecobox_views": 2, "configurations": {}})
     assert reader.frame_to_vtk(generate.root_system()).GetNumberOfBlocks() == 1          # no views: as before
 
 
 def test_cells_carry_the_ids_of_the_entities_containing_theirs():
     """What selection by scale reads: each cell the ids of its entity's containing ones, each block its data
     structure and scales."""
-    from openalea.encoding3d import views
+    from openalea.ecobox import views
     frame = generate.root_system()
     blocks = blocks_of(frame)
     lines = blocks[("root_system", "SubOrgan segments")]
@@ -295,7 +295,7 @@ def instance_block(output, name="instances sections"):
 
 
 def test_instances_are_placed_templates_with_their_own_fields():
-    from openalea.encoding3d import evaluate, read
+    from openalea.ecobox import evaluate, read
     frame = read(os.path.join(INSTANCES, "frame_000001.glb"))
     slim = instance_block(reader.frame_to_vtk(frame))             # by default the ids and rows selection needs
     assert arrays_of(slim) == {reader.INSTANCE_ROW, reader.TEMPLATE_ROW + "Cell", "SubOrgan.id", "Axis.id",
@@ -323,7 +323,7 @@ def arrays_of(data_set) -> set:
 
 
 def test_select_at_scale_rebuilds_the_selected_instances_derived_fields():
-    from openalea.encoding3d import evaluate, read
+    from openalea.ecobox import evaluate, read
     path = os.path.join(INSTANCES, "frame_000001.glb")
     frame = read(path)
     data = reader.frame_to_vtk(frame)
@@ -339,8 +339,8 @@ def test_select_at_scale_rebuilds_the_selected_instances_derived_fields():
 
 
 def test_an_archive_opens_as_its_folder(tmp_path):
-    from openalea.encoding3d import pack
-    archive = pack(INSTANCES, str(tmp_path / "run.fspm.zip"), keep_folder=True)
+    from openalea.ecobox import pack
+    archive = pack(INSTANCES, str(tmp_path / "run.ecobox"), keep_folder=True)
     source = reader.Source(archive)
     assert source.times == [0., 1.]
     block = instance_block(reader.frame_to_vtk(source.frame_at(1.), derived=True))
@@ -348,29 +348,29 @@ def test_an_archive_opens_as_its_folder(tmp_path):
 
 
 def test_an_instances_layer():
-    from openalea.encoding3d import read
+    from openalea.ecobox import read
     frame = read(os.path.join(INSTANCES, "frame_000001.glb"))
-    views = {"encoding3d_views": 1, "configurations": {"default": {"layers": [
+    views = {"ecobox_views": 1, "configurations": {"default": {"layers": [
         {"name": "sections", "source": {"data_structure": "root_system", "kind": "instances", "instance_set": "sections"},
          "select": {"entity_set": "sections", "where": {"age": ">0"}},
          "color_by": {"entity_set": "Cell", "variable": "water_potential"}},
         {"name": "old", "source": {"data_structure": "root_system", "kind": "instances", "instance_set": "sections"},
          "select": {"entity_set": "SubOrgan", "where": {"water_potential": ">-0.105"}},
          "color_by": {"entity_set": "sections", "variable": "age"}}]}}}
-    from openalea.encoding3d.views import check_views
+    from openalea.ecobox.views import check_views
     assert check_views(views, frame).ok, str(check_views(views, frame))
     output = reader.frame_to_vtk(frame, views=views, derived=True)
     sections, old = output.GetBlock(0), output.GetBlock(1)
     assert set(cell_array(sections, reader.INSTANCE_ROW)) == {0, 1}
     assert sections.GetCellData().GetScalars().GetName() == "Cell.water_potential"
     assert set(cell_array(old, reader.INSTANCE_ROW)) == {0}
-    wrong = {"encoding3d_views": 1, "configurations": {"default": {"layers": [
+    wrong = {"ecobox_views": 1, "configurations": {"default": {"layers": [
         {"name": "x", "source": {"data_structure": "root_system", "kind": "instances", "instance_set": "sections"},
          "color_by": {"entity_set": "Cell", "variable": "nothing"}}]}}}
     assert not check_views(wrong, frame).ok
 
 
-HIDDEN_SECTIONS = {"encoding3d_views": 1, "configurations": {"default": {"layers": [
+HIDDEN_SECTIONS = {"ecobox_views": 1, "configurations": {"default": {"layers": [
     {"name": "roots", "source": {"data_structure": "root_system", "kind": "segments", "entity_set": "SubOrgan"},
      "color_by": {"entity_set": "SubOrgan", "variable": "water_potential"}},
     {"name": "sections", "source": {"data_structure": "root_system", "kind": "instances", "instance_set": "sections"},
@@ -381,10 +381,10 @@ def test_a_hidden_instances_layer_is_built_by_the_selection_alone(monkeypatch):
     """A hidden instances layer of a frame read from a file is an empty block (its instances not placed); Select at
     scale builds the placed templates of the instances it selects only, from the frame the reader opened (one read
     for both), and their derived fields are evaluated once per open frame; Expand Hidden Instances draws them all."""
-    from openalea.encoding3d import evaluate, instances
+    from openalea.ecobox import evaluate, instances
     path = os.path.join(INSTANCES, "frame_000001.glb")
     frame = reader.open_frame(path)
-    assert reader.Source(os.path.join(INSTANCES, "scene.fspm.json")).frame_at(1.) is reader.open_frame(path) is frame
+    assert reader.Source(os.path.join(INSTANCES, "scene.ecobox.json")).frame_at(1.) is reader.open_frame(path) is frame
     data = reader.frame_to_vtk(frame, views=HIDDEN_SECTIONS)
     sections = data.GetBlock(1)
     assert sections.GetNumberOfCells() == 0 and sections.GetFieldData().GetAbstractArray(reader.UNEXPANDED_FIELD)
@@ -432,7 +432,7 @@ def test_a_selection_without_instances_says_which_plants_have_some():
                         "instances are owned by Plant [1000]"], messages
     whole = reader.grow_entities(data, reader._views().picked_entities(lateral, "Plant"), "Plant")
     assert reader.missing_instances(data, whole, {"root_system": [1000]}, "Plant") == []
-    absent = {"encoding3d_views": 1, "configurations": {"default": {"layers": [          # a frame without them
+    absent = {"ecobox_views": 1, "configurations": {"default": {"layers": [          # a frame without them
         {"name": "other", "source": {"data_structure": "root_system", "kind": "instances", "instance_set": "other"}}]}}}
     without = reader.frame_to_vtk(frame, views=absent)
     assert without.GetBlock(0).GetNumberOfCells() == 0
@@ -444,7 +444,7 @@ def test_a_selection_without_instances_says_which_plants_have_some():
 def test_instance_arrays_made_for_vtk_are_held_by_it():
     """The instances block's arrays are handed to VTK without a copy: they outlive the numpy arrays' names."""
     import gc
-    from openalea.encoding3d import read
+    from openalea.ecobox import read
     frame = read(os.path.join(INSTANCES, "frame_000001.glb"))
     block = instance_block(reader.frame_to_vtk(frame, derived=True))
     gc.collect()

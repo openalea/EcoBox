@@ -1,8 +1,8 @@
-// Archives (specification §8.2): a sequence packed into one .fspm.zip file, a ZIP archive (ZIP64 when it needs to be)
+// Archives (specification §8.2): a sequence packed into one .ecobox file, a ZIP archive (ZIP64 when it needs to be)
 // whose members are the folder's files, each compressed alone (stored, deflate or lzma). A file inside an archive is
-// named "<archive>.fspm.zip/<member>"; read_file_bytes and file_exists read such paths as they read a folder's files.
+// named "<archive>.ecobox/<member>"; read_file_bytes and file_exists read such paths as they read a folder's files.
 // ZIP through minizip-ng (its ZIP64 records, deflate with zlib, lzma with liblzma).
-#include "encoding3d/encoding3d.hpp"
+#include "ecobox/ecobox.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -15,14 +15,14 @@
 #include <mz_zip.h>
 #include <mz_zip_rw.h>
 
-namespace encoding3d {
+namespace ecobox {
 
 namespace {
 
 namespace filesystem = std::filesystem;
 
-/// (archive, member) when `path` is a file inside an archive ("x.fspm.zip/frame_000000.glb"), or an archive itself
-/// (its index, "scene.fspm.json"); none otherwise.
+/// (archive, member) when `path` is a file inside an archive ("x.ecobox/frame_000000.glb"), or an archive itself
+/// (its index, "scene.ecobox.json"); none otherwise.
 std::optional<std::pair<std::string, std::string>> split_archive(const std::string &path) {
     std::string normalised = path;
     for (auto &character : normalised)
@@ -80,7 +80,7 @@ std::vector<std::uint8_t> read_plain_file(const std::string &path) {
 std::set<std::string> part_keys_of(const std::string &path) {
     std::set<std::string> keys;
     const json document = unpack(read_file_bytes(path)).first;
-    const auto &scene = document.at("extensions").at("FSPM_scene");
+    const auto &scene = document.at("extensions").at("ECOBOX_scene");
     for (const auto &data_structure : scene.value("dataStructures", json::array()))
         for (const auto &instance_set : data_structure.value("instanceSets", json::array()))
             for (const auto &key : instance_set.value("parts", json::array())) keys.insert(key.get<std::string>());
@@ -173,4 +173,4 @@ std::string pack_archive(const std::string &folder, const std::string &path, con
     return path;
 }
 
-} // namespace encoding3d
+} // namespace ecobox

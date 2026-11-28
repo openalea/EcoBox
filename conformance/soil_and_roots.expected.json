@@ -440,7 +440,7 @@
      "rank": 6
     }
    ],
-   "platform": "encoding3d",
+   "platform": "ecobox",
    "model": "toy root system",
    "scalars": {
     "name": "scalars",
@@ -2889,7 +2889,7 @@
      "rank": null
     }
    ],
-   "platform": "encoding3d",
+   "platform": "ecobox",
    "model": "toy soil",
    "grid": {
     "kind": "regular",

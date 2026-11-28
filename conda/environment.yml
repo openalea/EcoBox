@@ -1,4 +1,4 @@
-name: encoding3d
+name: ecobox
 channels:
   - openalea3
   - conda-forge
