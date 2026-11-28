@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Tutorial 4, GroIMP's side: the shoot architecture as a coupling session's participant (../README.md). Needs
-     encoding3d's Java codec and GroIMP's adapter in Maven's local repository, GroIMP's Graph module from GroIMP's
+     EcoBox's Java codec and GroIMP's adapter in Maven's local repository, GroIMP's Graph module from GroIMP's
      package registry, and JeroMQ (the coupling's ZeroMQ transport).
 
        mvn -q package dependency:copy-dependencies -DincludeScope=runtime
@@ -9,7 +9,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.openalea.tutorials</groupId>
-  <artifactId>encoding3d-tutorial-shoot</artifactId>
+  <artifactId>ecobox-tutorial-shoot</artifactId>
   <version>0.1.0</version>
 
   <properties>
@@ -27,7 +27,7 @@
   <dependencies>
     <dependency>
       <groupId>org.openalea</groupId>
-      <artifactId>encoding3d-groimp</artifactId>
+      <artifactId>ecobox-groimp</artifactId>
       <version>0.1.0</version>
     </dependency>
     <dependency>

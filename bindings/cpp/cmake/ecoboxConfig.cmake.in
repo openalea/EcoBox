@@ -1,0 +1,10 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(nlohmann_json 3.11)
+set(ECOBOX_MINIZIP_PACKAGE "@ECOBOX_MINIZIP_PACKAGE@")
+if(ECOBOX_MINIZIP_PACKAGE)
+    find_dependency(${ECOBOX_MINIZIP_PACKAGE} 4 CONFIG)
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/ecoboxTargets.cmake")
+check_required_components(ecobox)

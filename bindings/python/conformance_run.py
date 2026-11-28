@@ -4,7 +4,7 @@ it as JSON (OUT/dumps/x.json for x.glb), and write the conformance scenes again 
 The instances (0.4, conformance/README.md): each frame's derived fields evaluated too (OUT/dumps/instances/
 x.evaluated.json), each part dumped (OUT/dumps/instances/parts/<key>.json), each frame of each archive dumped and
 evaluated (OUT/dumps/archives/<name>/frame_n.json); the instances written again as a sequence, with its parts and
-index (OUT/written/instances), and packed (OUT/written/archives/instances.fspm.zip). Then .github/actions/conformance
+index (OUT/written/instances), and packed (OUT/written/archives/instances.ecobox). Then .github/actions/conformance
 compares the dumps with the expected values and validates the written files.
 
     python bindings/python/conformance_run.py CONFORMANCE OUT
@@ -14,11 +14,11 @@ import os
 import shutil
 import sys
 
-from openalea import encoding3d
-from openalea.encoding3d.codec import read_part
-from openalea.encoding3d.dump import _column, frame_to_dict, part_to_dict
+from openalea import ecobox
+from openalea.ecobox.codec import read_part
+from openalea.ecobox.dump import _column, frame_to_dict, part_to_dict
 
-ARCHIVE_SUFFIX = ".fspm.zip"
+ARCHIVE_SUFFIX = ".ecobox"
 
 
 def _dump(path: str, value) -> None:
@@ -30,7 +30,7 @@ def _dump(path: str, value) -> None:
 def evaluated(frame) -> dict:
     """{"<data structure>/<instance set>/<field>": one list of values per instance} of every derived field."""
     return {f"{data_structure.id}/{instance_set.name}/{derived.name}":
-            [_column(values) for values in encoding3d.evaluate(frame, derived.name, data_structure=data_structure.id,
+            [_column(values) for values in ecobox.evaluate(frame, derived.name, data_structure=data_structure.id,
                                                                instance_set=instance_set.name)]
             for data_structure in frame.data_structures for instance_set in data_structure.instance_sets
             for derived in instance_set.derived}
@@ -51,38 +51,38 @@ def main(conformance: str, out: str) -> int:
                 with open(os.path.join(conformance, relative), "rb") as file:
                     _dump(dump, part_to_dict(read_part(file.read(), key=name[:-len(".glb")])))
                 continue
-            frame = encoding3d.read(os.path.join(conformance, relative))
+            frame = ecobox.read(os.path.join(conformance, relative))
             _dump(dump, frame_to_dict(frame))
             written = os.path.join(out, "written", relative)
             os.makedirs(os.path.dirname(written), exist_ok=True)
             if top != "instances":
-                encoding3d.write(written, frame)                           # written again from what was read
+                ecobox.write(written, frame)                           # written again from what was read
                 continue
             _dump(dump[:-len(".json")] + ".evaluated.json", evaluated(frame))
             embedded = name == "embedded.glb"
-            keys = encoding3d.write(written, frame, embed_parts=embedded)  # its parts in it, or under parts/
+            keys = ecobox.write(written, frame, embed_parts=embedded)  # its parts in it, or under parts/
             if not embedded:
                 instances_index.append({"time": frame.time, "step": frame.step, "file": name})
                 instances_parts |= set(keys)
-    index = os.path.join(conformance, "growing_sequence", "scene.fspm.json")
+    index = os.path.join(conformance, "growing_sequence", "scene.ecobox.json")
     if os.path.exists(index):
-        shutil.copy(index, os.path.join(out, "written", "growing_sequence", "scene.fspm.json"))
+        shutil.copy(index, os.path.join(out, "written", "growing_sequence", "scene.ecobox.json"))
     archives = os.path.join(conformance, "archives")
     for name in sorted(os.listdir(archives)) if os.path.isdir(archives) else []:
         if not name.endswith(ARCHIVE_SUFFIX):
             continue
-        for entry in encoding3d.read_index(os.path.join(archives, name))["frames"]:
-            frame = encoding3d.read(entry["path"])                         # x.fspm.zip/frame_n.glb
+        for entry in ecobox.read_index(os.path.join(archives, name))["frames"]:
+            frame = ecobox.read(entry["path"])                         # x.ecobox/frame_n.glb
             dump = os.path.join(out, "dumps", "archives", name[:-len(ARCHIVE_SUFFIX)], entry["file"][:-len(".glb")])
             _dump(dump + ".json", frame_to_dict(frame))
             _dump(dump + ".evaluated.json", evaluated(frame))
     if instances_index:                                         # the instances again as a sequence, then packed
         folder = os.path.join(out, "written", "instances")
-        encoding3d.write_index(os.path.join(folder, "scene.fspm.json"),
+        ecobox.write_index(os.path.join(folder, "scene.ecobox.json"),
                                sorted(instances_index, key=lambda entry: entry["time"]), time_unit="d",
                                parts=sorted(instances_parts))
         os.makedirs(os.path.join(out, "written", "archives"), exist_ok=True)
-        encoding3d.pack(folder, os.path.join(out, "written", "archives", "instances" + ARCHIVE_SUFFIX),
+        ecobox.pack(folder, os.path.join(out, "written", "archives", "instances" + ARCHIVE_SUFFIX),
                         keep_folder=True)                     # its frames validated as files too
     return 0
 

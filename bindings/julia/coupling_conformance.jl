@@ -1,10 +1,10 @@
-# encoding3d.jl's participant under test in the coupling conformance sessions (conformance/coupling, specification §9):
+# ecobox.jl's participant under test in the coupling conformance sessions (conformance/coupling, specification §9):
 # launched by the coordinator as `julia --project=… coupling_conformance.jl SESSION OUT`, it joins with the session's
 # subject/declaration.json, writes what it reads from each turn to OUT/turn_<step>.json, and sends
-# subject/update_<step>.glb as read and written again by encoding3d.jl.
+# subject/update_<step>.glb as read and written again by ecobox.jl.
 #
-#     encoding3d couple-conformance conformance/coupling --participant "julia --project=env bindings/julia/coupling_conformance.jl"
-using encoding3d
+#     ecobox couple-conformance conformance/coupling --participant "julia --project=env bindings/julia/coupling_conformance.jl"
+using ecobox
 using JSON
 using ZMQ
 

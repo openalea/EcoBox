@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- GroIMP's adapter for encoding3d: a GroIMP graph (de.grogra.graph.impl.Node) as an encoding3d graph, and back. It builds on
+<!-- GroIMP's adapter for EcoBox: a GroIMP graph (de.grogra.graph.impl.Node) as an EcoBox graph, and back. It builds on
      GroIMP's Graph module only (scales from refinement edges, managed fields as variables), so that it can become a
-     GroIMP plugin (devplan_bindings.md, G4). Status: a first proposal for GroIMP's team, not a part of encoding3d (whose
+     GroIMP plugin (devplan_bindings.md, G4). Status: a first proposal for GroIMP's team, not a part of EcoBox (whose
      requirements and CI do not depend on it), built and tested by hand (README.md here).
 
        mvn -f bindings/java/pom.xml install && mvn -f bindings/java/groimp/pom.xml verify
@@ -12,10 +12,10 @@
   <modelVersion>4.0.0</modelVersion>
 
   <groupId>org.openalea</groupId>
-  <artifactId>encoding3d-groimp</artifactId>
+  <artifactId>ecobox-groimp</artifactId>
   <version>0.1.0</version>
   <packaging>jar</packaging>
-  <name>encoding3d, GroIMP's adapter</name>
+  <name>EcoBox, GroIMP's adapter</name>
   <licenses>
     <license>
       <name>GPL-3.0-or-later</name>
@@ -40,7 +40,7 @@
   <dependencies>
     <dependency>
       <groupId>org.openalea</groupId>
-      <artifactId>encoding3d</artifactId>
+      <artifactId>ecobox</artifactId>
       <version>0.1.0</version>
     </dependency>
     <dependency>
@@ -71,8 +71,8 @@
         <configuration>
           <useModulePath>false</useModulePath>
           <systemPropertyVariables>
-            <encoding3d.conformance>${project.basedir}/../../../conformance</encoding3d.conformance>
-            <encoding3d.out>${project.build.directory}/groimp_out</encoding3d.out>
+            <ecobox.conformance>${project.basedir}/../../../conformance</ecobox.conformance>
+            <ecobox.out>${project.build.directory}/groimp_out</ecobox.out>
           </systemPropertyVariables>
         </configuration>
       </plugin>

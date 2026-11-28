@@ -1,8 +1,8 @@
-# Tutorial 2b: VirtualPlantLab writes and reads encoding3d (README.md explains each part).
+# Tutorial 2b: VirtualPlantLab writes and reads EcoBox (README.md explains each part).
 #
 #     julia --project=. -e 'using Pkg; Pkg.instantiate()'      # once
 #     julia --project=. virtualplantlab.jl
-using encoding3d
+using ecobox
 import MultiScaleTreeGraph as MTG                 # MTG.jl: its names qualified (PlantGraphs has some too)
 using PlantGeomPrimitives
 using PlantGeomTurtle

@@ -268,7 +268,7 @@
      "scale": "mixed"
     }
    ],
-   "platform": "encoding3d",
+   "platform": "ecobox",
    "model": "toy plant with per-class fields",
    "labels": {
     "Internode": "StemInternode",

@@ -27,7 +27,7 @@ build:
   # --ignore-installed ensure that compiled files (accidentally present in sources or uncleaned locally) will be overwritten
   script: {{ PYTHON }} -m pip install . --no-deps --ignore-installed --no-build-isolation -vv
   entry_points:
-    - encoding3d = openalea.encoding3d.cli:main
+    - ecobox = openalea.ecobox.cli:main
 
 requirements:
   build:
@@ -58,7 +58,7 @@ test:
     - bindings/python/conformance_run.py        # the Python codec's conformance run (test_compare)
 
   commands:
-    - encoding3d --help
+    - ecobox --help
     - cd bindings/python/test
     - pytest -v
 

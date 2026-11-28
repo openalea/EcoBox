@@ -133,10 +133,10 @@
      "rank": 9
     }
    ],
-   "platform": "encoding3d",
+   "platform": "ecobox",
    "model": "toy cell network",
    "extras": {
-    "encoding3d": {
+    "ecobox": {
      "note": "extras are the writer's, kept by readers"
     }
    },

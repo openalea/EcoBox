@@ -1,11 +1,11 @@
-# GroIMP's encoding3d plugin: a proposal for GroIMP
+# GroIMP's EcoBox plugin: a proposal for GroIMP
 
 **Status: a first proposal, for GroIMP's team to take over** (listing in GroIMP's plugin manager, an import filter). It
-lives here so that it could be built and tested before GroIMP's team is contacted; encoding3d's requirements and CI do
+lives here so that it could be built and tested before GroIMP's team is contacted; EcoBox's requirements and CI do
 not depend on it.
 
-A GroIMP plugin (`org.openalea.encoding3d`, GroIMP 3.0): **File > Export** of the 3D view to a `.glb` file, or the CLI's
-`export3d file.glb`, writes the project as an encoding3d frame:
+A GroIMP plugin (`org.openalea.ecobox`, GroIMP 3.0): **File > Export** of the 3D view to a `.glb` file, or the CLI's
+`export3d file.glb`, writes the project as an EcoBox frame:
 
 - the graph below the project's root: its scales, topology and the nodes' fields (`GroImp.toDataStructure`,
   `../groimp`);
@@ -16,10 +16,10 @@ gitlab.com/grogra/groimp-plugins/gltf), which it requires.
 
 ```bash
 mvn -f bindings/java/pom.xml install && mvn -f bindings/java/groimp/pom.xml install
-mvn -f bindings/java/groimp-plugin/pom.xml package       # the plugin's folder: target/plugin/encoding3d
+mvn -f bindings/java/groimp-plugin/pom.xml package       # the plugin's folder: target/plugin/ecobox
 ```
 
-To install it, copy `target/plugin/encoding3d` into GroIMP's `plugins/` folder, next to the glTF plugin's.
+To install it, copy `target/plugin/ecobox` into GroIMP's `plugins/` folder, next to the glTF plugin's.
 `test/run_in_groimp.sh` does this in a GroIMP install, grows an example headless, exports it and checks the frame,
 then writes GroIMP's log (a frame after each of four runs), which a coupling session replays. To run it by hand
 (GroIMP 3.0.0, and GroIMP's glTF plugin at the commit it was last tested with):
@@ -35,8 +35,8 @@ mkdir -p gltf-plugin/ext
 cp gltf/target/gltf.jar gltf/src/main/resources/plugin.xml gltf/src/main/resources/plugin*.properties gltf-plugin/
 cp gltf/target/lib/ext/*.jar gltf-plugin/ext/
 bash bindings/java/groimp-plugin/test/run_in_groimp.sh groimp-install/usr/share/GroIMP gltf-plugin \
-     bindings/java/groimp-plugin/target/plugin/encoding3d out
-ENCODING3D_GROIMP_LOG=out/log/scene.fspm.json pytest bindings/python/test/test_coupling.py -k platform_log
+     bindings/java/groimp-plugin/target/plugin/ecobox out
+ECOBOX_GROIMP_LOG=out/log/scene.ecobox.json pytest bindings/python/test/test_coupling.py -k platform_log
 ```
 
 Licence: GPL-3.0-or-later, as GroIMP.

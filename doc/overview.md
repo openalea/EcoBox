@@ -1,10 +1,10 @@
-# encoding3d in five minutes
+# EcoBox in five minutes
 
-This page explains, in plain words, what an encoding3d file contains. No programming is needed to follow it.
+This page explains, in plain words, what an EcoBox file contains. No programming is needed to follow it.
 
 ## A scene, one time step at a time
 
-A simulation runs a **scene**: plants growing in an environment (soil, light, weather), step after step. encoding3d saves
+A simulation runs a **scene**: plants growing in an environment (soil, light, weather), step after step. EcoBox saves
 the scene as it is at one step: a **frame**. A simulation saves a frame every so many steps, so a run gives a
 **sequence** of frames:
 
@@ -13,7 +13,7 @@ outputs/frames/
   frame_000000.glb        the scene at the start
   frame_000024.glb        after 24 steps (one day, with hourly steps)
   frame_000048.glb        ...
-  scene.fspm.json         the index: each frame's time and file
+  scene.ecobox.json         the index: each frame's time and file
 ```
 
 Each frame is complete on its own: it can be opened, shared or given to another platform without the others.

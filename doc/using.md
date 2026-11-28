@@ -2,31 +2,31 @@
 
 ## Installing
 
-The Python package `openalea.encoding3d` brings the command line, the validator and the reader used by ParaView's
+The Python package `openalea.ecobox` brings the command line, the validator and the reader used by ParaView's
 plugin. Until it is published on the `openalea3` channel, install it from the sources:
 
 ```bash
-git clone https://github.com/openalea/encoding3d.git
-cd encoding3d
+git clone https://github.com/openalea/ecobox.git
+cd ecobox
 mamba env create -f conda/environment.yml
-mamba activate encoding3d
+mamba activate ecobox
 ```
 
 To use it in another environment, e.g. a model's, install its dependencies there (`mamba install numpy jsonschema`),
-then `pip install -e path/to/encoding3d`.
+then `pip install -e path/to/ecobox`.
 
 ## In ParaView
 
-encoding3d comes with a ParaView plugin, one file to load: `paraview/plugin_encoding3d.py` (the *encoding3d reader*
-and the *encoding3d Select at scale* filter; no macros). It works with ParaView 5.11 and later, and has been checked
+EcoBox comes with a ParaView plugin, one file to load: `paraview/plugin_ecobox.py` (the *EcoBox reader*
+and the *EcoBox Select at scale* filter; no macros). It works with ParaView 5.11 and later, and has been checked
 with 6.2.0. `paraview/README.md` is the step-by-step how-to, with ParaView 6.2's menu names.
 
-1. In ParaView, open **Tools → Manage Plugins...**, click **Load New ...**, choose `plugin_encoding3d.py`, and tick
+1. In ParaView, open **Tools → Manage Plugins...**, click **Load New ...**, choose `plugin_ecobox.py`, and tick
    **Auto Load** to keep it loaded.
-2. **File → Open...** a frame (`.glb`), or a sequence's `scene.fspm.json` to play its frames as time steps, choose
-   **encoding3d reader** if ParaView asks, and click **Apply**.
+2. **File → Open...** a frame (`.glb`), or a sequence's `scene.ecobox.json` to play its frames as time steps, choose
+   **EcoBox reader** if ParaView asks, and click **Apply**.
 
-The plugin needs nothing installed in ParaView: it reads files with the code of the encoding3d folder it comes from.
+The plugin needs nothing installed in ParaView: it reads files with the code of the EcoBox folder it comes from.
 
 What you see:
 
@@ -53,14 +53,14 @@ In a `pvpython` script:
 
 ```python
 from paraview import simple
-simple.LoadPlugin("encoding3d/paraview/plugin_encoding3d.py", ns=globals())
-roots = encoding3dreader(FileName="outputs/frames/scene.fspm.json")
+simple.LoadPlugin("ecobox/paraview/plugin_ecobox.py", ns=globals())
+roots = EcoBoxreader(FileName="outputs/frames/scene.ecobox.json")
 roots.UpdatePipeline(roots.TimestepValues[-1])          # the last frame
 ```
 
 ### Views: layers ready to look at
 
-A sequence may come with a `views.json` next to its `scene.fspm.json` (metafspm writes one with
+A sequence may come with a `views.json` next to its `scene.ecobox.json` (metafspm writes one with
 `SceneRecorder(frame_views="default")`). It names **configurations**, each a list of **layers**: a part of a data
 structure (a mesh, root segments, a grid), the entities it keeps (e.g. the root segments, or the cells where the
 soil is wet), the variable it is coloured by, its colour map and range, its opacity, whether it is shown at first,
@@ -99,14 +99,14 @@ all layers: a layer's own `representation` is kept in the file, not drawn apart.
 giving each its own colour map.*
 
 In a script, the same views without ParaView: `frame_to_vtk(frame, views="views.json", configuration="default")` from
-`paraview/plugin_encoding3d.py`, and `openalea.encoding3d.views` to read, check and write views:
+`paraview/plugin_ecobox.py`, and `openalea.ecobox.views` to read, check and write views:
 
 ```python
-from openalea import encoding3d
-from openalea.encoding3d import views
+from openalea import ecobox
+from openalea.ecobox import views
 
 document = views.read_views("outputs/frames/views.json")
-report = views.check_views(document, encoding3d.read("outputs/frames/frame_000000.glb"))   # every name in the frame
+report = views.check_views(document, ecobox.read("outputs/frames/frame_000000.glb"))   # every name in the frame
 print(report)
 ```
 
@@ -119,7 +119,7 @@ places the instances of what it selects only).
 
 1. Pick cells in the view (**Select Cells On (s)**, or `s`), on the reader's item or a selection shown before. The
    item picked on becomes the active one in the Pipeline Browser.
-2. **Filters → encoding3d → encoding3d Select at scale**, then **Apply**. The filter takes ParaView's current selection
+2. **Filters → EcoBox → EcoBox Select at scale**, then **Apply**. The filter takes ParaView's current selection
    when it is made, as *Extract Selection* does (its **Selection** property: **Copy Active Selection** takes the
    selection made since, on the same item).
 3. Choose the **Scale** in its Properties: `picked` at first (the picked cells' own scale, e.g. a root's segment),
@@ -141,14 +141,14 @@ The filter's buttons show it:
 - **Put Back**: one step back, the hidden items shown again or the panel closed. Then delete the filter to drop the
   selection.
 
-To narrow a selection (an axis of the plant shown), pick on it, apply another encoding3d Select at scale to it, and
+To narrow a selection (an axis of the plant shown), pick on it, apply another EcoBox Select at scale to it, and
 click its Isolate: it is shown over the first, and its Put Back returns to the plant. The buttons work with
-ParaView's built-in server (the default); which cells are selected is `openalea.encoding3d.views.picked_entities`
+ParaView's built-in server (the default); which cells are selected is `openalea.ecobox.views.picked_entities`
 and `selection_mask`, tested without ParaView.
 
 `paraview/check_in_paraview.py` checks all this inside ParaView. `pvpython paraview/check_in_paraview.py
-conformance` runs on the conformance files (the binding tests run it when `ENCODING3D_PVPYTHON` names a `pvpython`);
-`pvbatch paraview/check_in_paraview.py --design <copy>/frames/scene.fspm.json <folder>` is a check by hand, on a
+conformance` runs on the conformance files (the binding tests run it when `ECOBOX_PVPYTHON` names a `pvpython`);
+`pvbatch paraview/check_in_paraview.py --design <copy>/frames/scene.ecobox.json <folder>` is a check by hand, on a
 copy of a sequence with its `views.json`: it shows the layers as the GUI's Apply does, switches configurations,
 saves the views back, selects at several scales with the filter (switching its Scale, stepping in time), shows the
 selections isolated, in a panel and one over another, puts them back, and saves a screenshot of each step in the
@@ -161,8 +161,8 @@ To colour shapes there by a variable, add a **display copy**: a per-vertex copy 
 which viewers read as a colouring attribute.
 
 ```bash
-encoding3d display scene.glb water_potential               # adds _WATER_POTENTIAL to the meshes
-encoding3d display scene.glb --remove                      # removes the display copies
+ecobox display scene.glb water_potential               # adds _WATER_POTENTIAL to the meshes
+ecobox display scene.glb --remove                      # removes the display copies
 ```
 
 Display copies are optional and flagged as such. Readers never take them for the variable itself.
@@ -170,9 +170,9 @@ Display copies are optional and flagged as such. Readers never take them for the
 ## Checking a file
 
 ```bash
-encoding3d validate scene.glb                              # one frame (and the parts it refers to)
-encoding3d validate outputs/frames/scene.fspm.json         # a sequence: every frame, and the rules between frames
-encoding3d validate run.fspm.zip                           # a sequence packed into one file
+ecobox validate scene.glb                              # one frame (and the parts it refers to)
+ecobox validate outputs/frames/scene.ecobox.json         # a sequence: every frame, and the rules between frames
+ecobox validate run.ecobox                           # a sequence packed into one file
 ```
 
 The validator reports **errors** (the file does not follow the specification) and **warnings** (it does, but something
@@ -191,19 +191,19 @@ The command exits with 1 when a file has errors, so it can run in a CI.
 ## Sharing a sequence: one file
 
 ```bash
-encoding3d pack outputs/frames run.fspm.zip                # the folder as one archive (deflate; --compression lzma),
+ecobox pack outputs/frames run.ecobox                # the folder as one archive (deflate; --compression lzma),
                                                            # checked, then the folder removed (--keep-folder keeps it)
-encoding3d unpack run.fspm.zip folder                      # and back
-encoding3d prune outputs/frames                            # the parts no frame uses any more, removed
+ecobox unpack run.ecobox folder                      # and back
+ecobox prune outputs/frames                            # the parts no frame uses any more, removed
 ```
 
-ParaView, the validator and `encoding3d.read` open the archive as the folder. See
+ParaView, the validator and `ecobox.read` open the archive as the folder. See
 [Instances, derived fields and archives](instances.md).
 
 ## Looking inside a file
 
 ```bash
-encoding3d info scene.glb
+ecobox info scene.glb
 ```
 
 For example, for a frame of a metafspm scene with roots in a soil grid:

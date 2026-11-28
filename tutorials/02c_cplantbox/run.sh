@@ -7,4 +7,4 @@ cd "$(dirname "$0")"
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCPLANTBOX_SOURCE_DIR="$CPLANTBOX" -DCPLANTBOX_LIBRARY="$CPLANTBOX_LIBRARY"
 cmake --build build -j 4
 ./build/cplantbox_tutorial "$CPLANTBOX/modelparameter/structural" outputs
-if command -v encoding3d > /dev/null; then encoding3d validate outputs/frames/scene.fspm.json | head -1; fi
+if command -v ecobox > /dev/null; then ecobox validate outputs/frames/scene.ecobox.json | head -1; fi

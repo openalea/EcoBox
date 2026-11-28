@@ -1,12 +1,12 @@
-# encoding3d in ParaView: how-to
+# EcoBox in ParaView: how-to
 
-One file to load: **`plugin_encoding3d.py`**, the plugin. There are no macros to add. The other files here are not
+One file to load: **`plugin_ecobox.py`**, the plugin. There are no macros to add. The other files here are not
 plugins, so do not load them:
 
 | file | what it is |
 |---|---|
-| `plugin_encoding3d.py` | **the plugin**: the *encoding3d reader* and the *encoding3d Select at scale* filter |
-| `encoding3d_displays.py` | the plugin's code that draws each layer and runs its buttons (the plugin loads it) |
+| `plugin_ecobox.py` | **the plugin**: the *EcoBox reader* and the *EcoBox Select at scale* filter |
+| `ecobox_displays.py` | the plugin's code that draws each layer and runs its buttons (the plugin loads it) |
 | `check_in_paraview.py` | a check run with `pvpython` or `pvbatch`, for developers (end of this page) |
 
 Menu names below are ParaView 6.2's. The plugin works with ParaView 5.11 and later.
@@ -14,20 +14,20 @@ Menu names below are ParaView 6.2's. The plugin works with ParaView 5.11 and lat
 ## 1. Install the plugin (once)
 
 1. **Tools → Manage Plugins...**
-2. Under *Local Plugins*, click **Load New ...** and choose `encoding3d/paraview/plugin_encoding3d.py`.
+2. Under *Local Plugins*, click **Load New ...** and choose `ecobox/paraview/plugin_ecobox.py`.
 3. Unfold the plugin's line, tick **Auto Load**, and click **Close**. ParaView then loads the plugin each time it
    starts.
 
-You do not need to install anything in ParaView: the plugin reads files with the code of the encoding3d folder it
+You do not need to install anything in ParaView: the plugin reads files with the code of the EcoBox folder it
 sits in. Do not move the file out of that folder. A link to it, placed anywhere, works.
 
 ## 2. Open a run's frames
 
-1. **File → Open...**, go to the run's `outputs/.../frames/` folder, and choose `scene.fspm.json` (all the frames, as
-   time steps) or a single `frame_XXXXXX.glb`. A sequence packed into one file, `run.fspm.zip` (made by
-   `encoding3d pack`, or metafspm's recorder at a run's end, which then removes the folder), opens the same way:
-   choose the `.fspm.zip` file itself.
-2. If ParaView asks which reader to use, choose **encoding3d reader**.
+1. **File → Open...**, go to the run's `outputs/.../frames/` folder, and choose `scene.ecobox.json` (all the frames, as
+   time steps) or a single `frame_XXXXXX.glb`. A sequence packed into one file, `run.ecobox` (made by
+   `ecobox pack`, or metafspm's recorder at a run's end, which then removes the folder), opens the same way:
+   choose the `.ecobox` file itself.
+2. If ParaView asks which reader to use, choose **EcoBox reader**.
 3. Click **Apply** in the *Properties* panel.
 
 **Time Unit** (the reader's *Properties*): the unit of the times ParaView shows in the animation toolbar and the
@@ -82,17 +82,17 @@ tissue drawn at a coarse scale (specification §12, "instances"). They appear as
 block named **instances sections** (or another name) in their data structure's block.
 
 - Each instance is drawn where it belongs. Its cells hold the ids of the entity it draws and of the entities containing
-  it (`SubOrgan.id`, `Axis.id`, `Plant.id`), the rows of each cell (`encoding3d_instance`,
-  `encoding3d_template_row.Cell`) and the layer's colour variable. Tick **All Instance Arrays** in the reader's
+  it (`SubOrgan.id`, `Axis.id`, `Plant.id`), the rows of each cell (`ecobox_instance`,
+  `ecobox_template_row.Cell`) and the layer's colour variable. Tick **All Instance Arrays** in the reader's
   *Properties* for every variable too: the instance's own (for example `sections.age`), the entity's (for example
   `SubOrgan.radius`) and the template's (for example `Cell.label_code`, `Cell.area`). Each is one value per triangle,
   so a large frame needs several times the memory.
-- A layer of instances that the views hide is not drawn by the reader: its block is empty, and **encoding3d Select at
+- A layer of instances that the views hide is not drawn by the reader: its block is empty, and **EcoBox Select at
   scale** draws the instances of what it selects, from the frame. Tick **Expand Hidden Instances** in the reader's
   *Properties* to draw them all (for small scenes: a late frame of a run can hold millions of triangles of sections).
 - Its **inner values** (for example the water potential on each cell of a section, `Cell.water_potential`) are not
   in the file: they are rebuilt from a few values of the instance when you ask for them. Two ways:
-  - **Select it** (section 6 below): pick a root segment (or a section, when its layer is shown), apply **encoding3d
+  - **Select it** (section 6 below): pick a root segment (or a section, when its layer is shown), apply **EcoBox
     Select at scale** (the default Scale, `picked`, is the segment's own: its section), or at a plant or an axis. The
     selection holds the inner values of every instance it contains, ready to colour by. Its buttons **Isolate**,
     **Show In Panel** and **Put Back** work as for any selection. The values rebuilt are kept while the frame is open:
@@ -105,7 +105,7 @@ block named **instances sections** (or another name) in their data structure's b
   is coloured by it.
 
 If ParaView says in **View → Output Messages** that a part is missing, the `parts/` folder was not copied with the
-frames: copy the whole `frames/` folder, or send the `.fspm.zip`. The selection's rebuild then stops with that error.
+frames: copy the whole `frames/` folder, or send the `.ecobox`. The selection's rebuild then stops with that error.
 
 A frame may hold no sections, or none for the plant selected: metafspm draws them every `display_period` and for its
 `display_plants` only. The selection is then without sections at that time step, and **View → Output Messages** says
@@ -120,7 +120,7 @@ in the *Properties* panel:
 - **Configuration**: a drop-down of the configurations in the file (empty: the file's active one). Choose one, then
   click **Apply**. The layers are drawn again as that configuration says.
 - **Views**: another views file to use (empty: the `views.json` next to the opened file, or the one inside the
-  `.fspm.zip`).
+  `.ecobox`).
 
 ## 5. Save your changes into `views.json`
 
@@ -133,13 +133,13 @@ After you change layers in the MultiBlock Inspector, select the reader's item. I
   **Configuration** drop-down shows it.
 
 A colour map's preset name is not read back from ParaView, so a saved layer keeps its `colormap`. The views inside
-a `.fspm.zip` cannot be saved: unpack it first (`encoding3d unpack run.fspm.zip folder`).
+a `.ecobox` cannot be saved: unpack it first (`ecobox unpack run.ecobox folder`).
 
 ## 6. Select a plant, an axis, an organ, a segment
 
 1. In the render view's toolbar, click **Select Cells On (s)** (or press `s`), then drag a small rectangle over a
    part of the view (a root, a leaf). The picked cells are highlighted.
-2. With the reader's item still active in the *Pipeline Browser*, choose **Filters → encoding3d → encoding3d Select at
+2. With the reader's item still active in the *Pipeline Browser*, choose **Filters → EcoBox → EcoBox Select at
    scale** (or **Filters → Alphabetical**, or Ctrl+Space and type "Select at scale"), then **Apply**.
 3. In the filter's *Properties*, choose the **Scale**: `picked` (the default: the picked cells' own scale, a root's
    segment for example), `Plant`, `Axis`, `Organ`, `SubOrgan`, ... `Compartment`. Click **Apply**. The selection is
@@ -162,7 +162,7 @@ The selection's item is drawn like the layers (the same colour maps). Its *Prope
 - **Put Back**: one step back. The items that Isolate hid are shown again, or the panel is closed.
 
 To narrow a selection (an axis of the plant shown), pick on the selection's item in the view or panel, apply another
-*encoding3d Select at scale* to it, then click its **Isolate**. Its **Put Back** returns to the plant.
+*EcoBox Select at scale* to it, then click its **Isolate**. Its **Put Back** returns to the plant.
 
 To drop a selection, click **Put Back** first, then delete the filter (*Pipeline Browser*, Delete key). To pick
 another element with the same filter, make the new selection, then click **Copy Active Selection** in the filter's
@@ -190,41 +190,41 @@ case 1): select an axis or a segment there.
 ## For developers
 
 - `pvpython paraview/check_in_paraview.py conformance` checks the plugin on the conformance files (the Python tests
-  run it when `ENCODING3D_PVPYTHON` names a `pvpython`).
+  run it when `ECOBOX_PVPYTHON` names a `pvpython`).
 - `pvbatch paraview/check_in_paraview.py --instances <folder>` is a check by hand of instances: the conformance
-  sequence `instances/` opened as a folder and as a `.fspm.zip`, a section selected and its derived field rebuilt
-  (compared with `openalea.encoding3d.evaluate`), isolated, shown in a panel, put back, then every derived field
+  sequence `instances/` opened as a folder and as a `.ecobox`, a section selected and its derived field rebuilt
+  (compared with `openalea.ecobox.evaluate`), isolated, shown in a panel, put back, then every derived field
   evaluated; a screenshot of each step in `<folder>`. Given a run's index after it
-  (`--instances <folder> run/frames/scene.fspm.json`, or its folder or `.fspm.zip`), the same check on that run:
+  (`--instances <folder> run/frames/scene.ecobox.json`, or its folder or `.ecobox`), the same check on that run:
   its last frame with derived fields, three instances spread over the set selected at their owners' scale, each
   rebuilt field compared with `evaluate`, isolated and put back.
-- `pvbatch paraview/check_in_paraview.py --design <copy>/frames/scene.fspm.json <folder>` is a check by hand on a
+- `pvbatch paraview/check_in_paraview.py --design <copy>/frames/scene.ecobox.json <folder>` is a check by hand on a
   copy of a run's frames. It draws each configuration, saves the views back, selects at several scales, isolates,
   opens a panel and puts back, and saves a screenshot of each step in `<folder>`.
-- In a script: `simple.LoadPlugin("paraview/plugin_encoding3d.py", ns=globals())`, then
-  `reader = encoding3dreader(FileName=...)`. `simple.Show(reader)` draws the layers as the GUI's Apply does, and
+- In a script: `simple.LoadPlugin("paraview/plugin_ecobox.py", ns=globals())`, then
+  `reader = EcoBoxreader(FileName=...)`. `simple.Show(reader)` draws the layers as the GUI's Apply does, and
   `reader.InvokeCommand("SaveViews")` or `selection.InvokeCommand("Isolate")` press the buttons.
-- How it works: the plugin watches the session (its `encoding3d_displays.install()`). It draws each new
+- How it works: the plugin watches the session (its `ecobox_displays.install()`). It draws each new
   representation of a reader with views, or of a selection drawn from one, by setting the representation's block
   properties (`BlockSelectors`, `BlockColorArrayNames`, `BlockLookupTables`, `BlockColors`, `BlockOpacities`). It
   draws them again when the configuration or the views file changes. The block properties come from
-  `openalea.encoding3d.views.block_displays`, and `displays_from_blocks` reads them back. Both are tested without
+  `openalea.ecobox.views.block_displays`, and `displays_from_blocks` reads them back. Both are tested without
   ParaView.
 - Units: each array of a declared variable holds the variable's UCUM unit in its information
   (`vtkDataArray.UNITS_LABEL()`), the derived fields and the instances' own variables too (`_array(..., unit=)`,
   `unit_of`); the undeclared columns (`id`, `label`, the links, the text codes `<set>.<column>_code`) have none.
-  The arrays keep their names. `encoding3d_displays` titles each legend `<array> [<unit>]` (`legend_title`; the
+  The arrays keep their names. `ecobox_displays` titles each legend `<array> [<unit>]` (`legend_title`; the
   name alone for no unit or `1`), the layers' legends when it shows them and ParaView's own: it watches each scalar
   bar and retitles it when ParaView sets its title to the bare name of an array that has a unit (`_watch_legend`).
-- Instances: the reader draws each visible instance set with `openalea.encoding3d.instances.placed_meshes`; each cell
-  has its instance's row (`encoding3d_instance`), its rows in the template's entity sets
-  (`encoding3d_template_row.<set>`), the ids containing it and the layer's colour variable (every variable with
-  `all_arrays`); each block its frame's file (field data `encoding3d_frame`). A hidden layer's block is empty, with its
-  layer as field data (`encoding3d_unexpanded`); the filter's `grow_entities` places the instances inside the entities
+- Instances: the reader draws each visible instance set with `openalea.ecobox.instances.placed_meshes`; each cell
+  has its instance's row (`ecobox_instance`), its rows in the template's entity sets
+  (`ecobox_template_row.<set>`), the ids containing it and the layer's colour variable (every variable with
+  `all_arrays`); each block its frame's file (field data `ecobox_frame`). A hidden layer's block is empty, with its
+  layer as field data (`ecobox_unexpanded`); the filter's `grow_entities` places the instances inside the entities
   it selects (`instance_rows_at`), `rebuild_derived` evaluates the derived fields of the instances its output holds
-  (`openalea.encoding3d.evaluate`, one matrix product per operator, kept per open frame), and `missing_instances` says
+  (`openalea.ecobox.evaluate`, one matrix product per operator, kept per open frame), and `missing_instances` says
   why a selection has none. The reader and the filter share the frames open (`open_frame`, the last two).
-- `pvbatch paraview/check_in_paraview.py --large <run>/frames.fspm.zip [day]` is a check by hand on a large run: the
+- `pvbatch paraview/check_in_paraview.py --large <run>/frames.ecobox [day]` is a check by hand on a large run: the
   hidden sections layer empty on opening, a root segment selected at `picked`, `Axis` and `Plant` (only those
   sections placed, their derived field equal to `evaluate`'s), the default Scale, the panel leaving the view as it
   was, and the message of a half-day frame without sections; it prints each step's cells and the peak memory.

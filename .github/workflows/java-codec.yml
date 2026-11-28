@@ -39,7 +39,7 @@ jobs:
       - name: Dump and write the conformance scenes with the Java codec
         run: |
           mvn -B -q -f bindings/java/pom.xml package -DskipTests dependency:copy-dependencies -DincludeScope=runtime
-          java -cp "bindings/java/target/encoding3d-0.1.0.jar:bindings/java/target/dependency/*" org.openalea.encoding3d.ConformanceRun conformance out
+          java -cp "bindings/java/target/ecobox-0.1.0.jar:bindings/java/target/dependency/*" org.openalea.ecobox.ConformanceRun conformance out
       - uses: ./.github/actions/conformance
         with:
           dumps: out/dumps
@@ -48,6 +48,6 @@ jobs:
       - name: The coupling conformance sessions
         run: |
           python -m pip install pyzmq
-          encoding3d couple-conformance conformance/coupling --participant \
-            "java -cp $PWD/bindings/java/target/encoding3d-0.1.0.jar:$PWD/bindings/java/target/dependency/* org.openalea.encoding3d.coupling.ConformanceParticipant"
+          ecobox couple-conformance conformance/coupling --participant \
+            "java -cp $PWD/bindings/java/target/ecobox-0.1.0.jar:$PWD/bindings/java/target/dependency/* org.openalea.ecobox.coupling.ConformanceParticipant"
 

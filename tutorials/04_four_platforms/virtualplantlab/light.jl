@@ -2,7 +2,7 @@
 # (GroIMP's, sent by the session) become a PlantGraphs graph (to_graph); a query then gives each leaf the light left
 # under the leaves above it (Beer-Lambert) and its photosynthesis (a light-use efficiency). The plant's total
 # assimilation goes to the plant, for metafspm.
-using encoding3d
+using ecobox
 using PlantGraphs
 using ZMQ
 
@@ -47,12 +47,12 @@ for turn in turns(participant)
     end
     # sent: each phytomer's light and assimilation (its row's leaf, by its id), the plant's total
     leaf_of = [static_graph(canopy)[graph_ids[id]].data for id in shoot.columns["id"]]   # the graph holds a copy
-    phytomers = EntitySet("Phytomer"; rank = 4, columns = encoding3d.Columns(
+    phytomers = EntitySet("Phytomer"; rank = 4, columns = ecobox.Columns(
         "id" => shoot.columns["id"],
         "absorbed_light" => [absorbed[leaf] for leaf in leaf_of],
         "assimilation" => [assimilation[leaf] for leaf in leaf_of]))
     total = sum(values(assimilation))
-    plants = EntitySet("Plant"; rank = 1, columns = encoding3d.Columns(
+    plants = EntitySet("Plant"; rank = 1, columns = ecobox.Columns(
         "id" => entity_set(plant, "Plant").columns["id"], "plant_assimilation" => [total]))
     send_update(participant, Frame(data_structures = [DataStructure("plant"; entity_sets = [plants, phytomers])]))
     println("virtualplantlab: ", length(leaves), " leaves, assimilation ", round(total; digits = 2), " umol/s")
